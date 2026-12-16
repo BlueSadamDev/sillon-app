@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 
 import { BenchButton, BenchScreen, P } from '@/components/Bench';
+import { NETWORK_BENCHES } from '@/sync/essai/buildFlags';
 import { t } from '@/texts/fr';
 
 export default function Benches() {
@@ -13,6 +14,7 @@ export default function Benches() {
       <BenchButton label={t.benches.embeddings} onPress={() => router.push('/essai-embeddings')} />
       <BenchButton label={t.benches.yjs} onPress={() => router.push('/essai-yjs')} />
       <BenchButton label={t.benches.sodium} onPress={() => router.push('/essai-libsodium')} />
+      {NETWORK_BENCHES && <BenchButton label={t.benches.relay} onPress={() => router.push('/essai-relais')} />}
     </BenchScreen>
   );
 }

@@ -65,6 +65,7 @@ function Gate() {
           <Stack.Screen name="essai-embeddings" options={{ title: t.embeddings.title }} />
           <Stack.Screen name="essai-yjs" options={{ title: t.yjsBench.title }} />
           <Stack.Screen name="essai-libsodium" options={{ title: t.sodiumBench.title }} />
+          <Stack.Screen name="essai-relais" options={{ title: t.relayBench.title }} />
           <Stack.Screen name="modele" options={{ headerShown: false }} />
         </Stack>
         </SemanticProvider>

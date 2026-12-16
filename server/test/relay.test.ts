@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { header, signedBytes } from '../src/envelope.ts';
+import { header, signedBytes, verifySig } from '../src/envelope.ts';
 import { startRelay } from '../src/relay.ts';
 import { Store } from '../src/store.ts';
 import { TestDevice } from '../src/testDevice.ts';
@@ -112,5 +112,14 @@ describe('enveloppe', () => {
     const head = { docId: 'doc-essai-0000000001', deviceId: 'A'.repeat(43), seq: 3, epoch: 1, kind: 'update' as const };
     assert.equal(header(head), `sillon-v0\ndoc-essai-0000000001\n${'A'.repeat(43)}\n3\n1\nupdate\n`);
     assert.equal(signedBytes(head, new Uint8Array([1, 2])).length, header(head).length + 2);
+  });
+
+  it('vérifie la signature du vecteur partagé avec l’app (RFC 8032, test 1)', () => {
+    // Mêmes valeurs dans src/sync/essai/envelope.test.ts et dans le banc « Relais » du téléphone.
+    const deviceId = '11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo';
+    const head = { docId: 'doc-essai-0000000001', deviceId, seq: 1, epoch: 1, kind: 'update' as const };
+    const payload = Uint8Array.from({ length: 32 }, (_, i) => i);
+    const sig = 'g9cwcDJXRs1rj4pSXO3mvYgnj7HNjODHVURV/XLVvDF5St2io75IMXtVUhY3WWCOSbLSmn4uzuuazAY90+IHAQ==';
+    assert.equal(verifySig(deviceId, signedBytes(head, payload), sig), true);
   });
 });

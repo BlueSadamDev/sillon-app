@@ -374,6 +374,7 @@ export const t = {
     embeddings: 'Embeddings',
     yjs: 'Synchro : Yjs et éditeur',
     sodium: 'Synchro : fonctions libsodium',
+    relay: 'Synchro : relais (réseau)',
   },
   common: {
     running: 'Essai en cours…',
@@ -417,6 +418,26 @@ export const t = {
     compare: 'Comparer les deux appareils',
     status: (keys: number, last: string, p95: string, words: number) =>
       `Frappes : ${keys} · dernière : ${last} ms · 95 % sous ${p95} ms · mots reçus : ${words}`,
+  },
+  relayBench: {
+    title: 'Banc d’essai : relais',
+    intro:
+      'Se connecte au relais du mini PC par Tailscale. Tout ce qui part est chiffré sur ce téléphone : le relais ne peut pas le lire. Aucune vraie note n’est envoyée.',
+    address: 'Adresse du relais (….ts.net:8443)',
+    badAddress: 'Adresse refusée : il faut l’adresse Tailscale du relais, en .ts.net.',
+    code: 'Code d’installation (premier contact seulement)',
+    connect: 'Se connecter',
+    disconnect: 'Se déconnecter',
+    shared: 'Vérifier la signature partagée avec le relais',
+    latency: 'Mesurer le délai (50 pings, 50 envois de 1 Kio)',
+    echoOn: 'Mode écho : ON (renvoie ce que l’autre appareil envoie)',
+    echoOff: 'Mode écho : OFF',
+    roundTrip: 'Mesurer l’aller-retour vers l’autre appareil (20 essais)',
+    streamOn: 'Envoi continu : ON (1 message toutes les 2 s)',
+    streamOff: 'Envoi continu : OFF',
+    pullAll: 'Rattraper : tout redemander au relais',
+    status: (state: string, sent: number, acked: number, pending: number, reconnects: number) =>
+      `État : ${state} · envoyés ${sent} · accusés ${acked} · en attente ${pending} · reconnexions ${reconnects}`,
   },
   sodiumBench: {
     title: 'Banc d’essai : libsodium',
