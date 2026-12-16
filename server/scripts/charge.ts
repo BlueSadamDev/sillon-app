@@ -42,6 +42,7 @@ for (const d of fakes) {
   store.db.prepare('DELETE FROM messages WHERE device_id = ?').run(d.deviceId);
   store.db.prepare('DELETE FROM devices WHERE device_id = ?').run(d.deviceId);
 }
-store.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
-console.log('Faux appareils et messages du test effacés.');
+// VACUUM : rend au disque la place des messages effacés (sinon la base garde sa taille maximale).
+store.db.exec('PRAGMA wal_checkpoint(TRUNCATE); VACUUM; PRAGMA wal_checkpoint(TRUNCATE);');
+console.log('Faux appareils et messages du test effacés, base compactée.');
 store.close();

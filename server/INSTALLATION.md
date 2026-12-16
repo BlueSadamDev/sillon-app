@@ -70,7 +70,7 @@ sudo npm ci --omit=dev --no-audit --no-fund
 sudo npm test
 ```
 
-La fin doit afficher `# fail 0`. Les tests tournent sur le mini PC lui-même : ils vérifient que tout marche avec son Node.js.
+La fin doit afficher `fail 0` (sous Node.js 24 : `ℹ fail 0`). Les tests tournent sur le mini PC lui-même : ils vérifient que tout marche avec son Node.js.
 
 ## Étape 4 : créer le service
 
@@ -158,6 +158,21 @@ tailscale serve status
 | État (appareils, messages, taille) | `sillon-relais etat` |
 | Journal du relais (compteurs seulement, jamais de contenu) | `journalctl -u sillon-relais --no-pager -n 30` |
 | Arrêter / relancer | `sudo systemctl stop sillon-relais` / `sudo systemctl start sillon-relais` |
+| Rendre au disque la place des messages effacés (le relais s'arrête quelques secondes) | `sillon-relais compacter` |
+
+## En cas de problème
+
+- **Le mini PC ne répond plus par Tailscale** (ni SSH, ni page web, ni ping), alors que l'app Tailscale le voit en ligne : le mode **« Shields Up »** de Tailscale est probablement activé. Il bloque tout ce qui arrive au mini PC par Tailscale, relais compris. Connecte-toi par le Wi-Fi de la maison (adresse en `192.168.…`) et tape :
+  ```sh
+  tailscale debug prefs | grep -i shields
+  sudo tailscale set --shields-up=false
+  ```
+- **Le mini PC ne trouve pas les noms en `.ts.net`** : c'est normal s'il sert lui-même de DNS à la maison (AdGuard Home). Pour tester le relais depuis le mini PC, donne l'adresse à la main (remplace `<nom>` et `<adresse Tailscale>`) :
+  ```sh
+  curl --resolve <nom>:8443:<adresse Tailscale> https://<nom>:8443/
+  ```
+  La réponse attendue est `Upgrade Required`.
+- **La mémoire du relais monte jusqu'à 256 Mo sous forte charge** : ce chiffre compte aussi le cache disque de la base, que Debian libère dès qu'il en a besoin. Le relais n'est arrêté que si sa propre mémoire (hors cache) dépasse ce plafond.
 
 ## Mettre à jour le relais
 
@@ -167,6 +182,8 @@ sudo cp -r ~/sillon-app/server/. /opt/sillon-relais/
 cd /opt/sillon-relais && sudo npm ci --omit=dev --no-audit --no-fund && sudo npm test
 sudo systemctl restart sillon-relais
 ```
+
+Après une mise à jour de Node.js par `apt`, le relais continue avec l'ancienne version tant qu'il n'est pas relancé : `sudo systemctl restart sillon-relais`.
 
 ## Tout retirer (fin du lot 7.0, si besoin)
 
