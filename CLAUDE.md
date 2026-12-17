@@ -2,7 +2,7 @@
 
 ## Contexte
 - L'utilisateur ne sait pas développer. Tout expliquer en français simple, sans jargon (ou expliquer chaque terme technique).
-- Projet : **Sillon**, application Android personnelle de prise de notes (Markdown) avec insights produits par une IA locale. **Tout se passe sur le téléphone** : pas de serveur, pas de compte en ligne. Seule une sauvegarde chiffrée par l'app sort du téléphone, écrite dans un dossier pCloud. Usage strictement personnel : pas de Play Store.
+- Projet : **Sillon**, application Android personnelle de prise de notes (Markdown) avec insights produits par une IA locale. **Tout se passe sur les appareils de l'utilisateur** : pas de compte en ligne. Seules sortent une sauvegarde chiffrée par l'app (dossier pCloud) et, à partir du lot 7, des messages de synchronisation chiffrés de bout en bout vers le **relais** du mini PC de la maison (seul « serveur » de Sillon, joint uniquement par Tailscale, qui ne voit jamais le contenu). Usage strictement personnel : pas de Play Store.
 - Référence fonctionnelle : [docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md). Le lire avant chaque nouveau lot ou fonctionnalité. Ne rien développer qui n'y figure pas sans demander.
 - Livrable : un APK installable sur le téléphone (Android 14 ou plus récent).
 - Une version sur ordinateur avec synchronisation est possible plus tard : ne rien construire pour elle, mais garder l'accès aux données dans `src/db/` pour qu'un module de synchro puisse s'y brancher.
@@ -16,18 +16,23 @@
   - `src/backup/` : chiffrement, écriture dans le dossier pCloud, rotation, restauration ;
   - `src/share/` : partage simple d'une note (lot 2.1) : texte, fichier Markdown, PDF ;
   - `src/ai/` : IA locale (lot 3 et suivants) : modèles, embeddings, insights, gardien des réponses ;
+  - `src/sync/` : synchronisation (lot 7) : clés, enveloppes, client du relais, Yjs. **Seul dossier autorisé à ouvrir une connexion réseau** ;
   - `src/components/` : composants d'interface réutilisables ;
   - `src/texts/` : tous les textes affichés (charte dans DESIGN.md).
+- `server/` : le relais (Node.js, TypeScript), ses tests et son guide d'installation sur le mini PC (`server/INSTALLATION.md`). Hors de l'app : ni Expo ni React Native.
 - Technologie imposée : Expo (React Native, TypeScript) et GitHub Actions pour les APK. Ne proposer aucun autre framework sans demander.
 - **Pas d'Expo Go** dès que l'app contient du code natif (llama.rn, SQLite chiffré…) : tests avec un **build de développement** (`expo-dev-client`), construit par GitHub Actions.
 
 ## Confidentialité
 - Aucun SDK d'analytics, de suivi des plantages ni de publicité.
-- **L'APK de production n'a pas la permission Internet** : la retirer via `android.blockedPermissions` dans `app.json` (à vérifier à chaque build de production). Le build de développement, lui, en a besoin pour se recharger depuis l'ordinateur. Aucun appel réseau dans le code, aucune police ou image chargée en ligne.
+- **Permission Internet limitée à la synchronisation (lot 7)** : l'APK de production a la permission Internet, mais **seul `src/sync/` ouvre des connexions**, et **uniquement vers le relais** (adresse Tailscale en `.ts.net`). Aucun autre appel réseau dans le code, aucune police ou image chargée en ligne. Le test `src/sync/networkGuard.test.ts` échoue si `fetch`, `WebSocket`, `XMLHttpRequest` ou une autre fonction réseau apparaît ailleurs.
+- **Liste exacte des permissions** de l'APK de production dans `.github/permissions-production.txt` : le workflow de production compare l'APK final à cette liste et échoue s'il y en a une de plus. Toute nouvelle permission demande l'accord de l'utilisateur, puis l'ajout dans cette liste.
+- **Caméra** : seulement pour lire le QR code d'appairage d'un appareil (lot 7). Jamais de photo ni de vidéo enregistrée, pas de micro (le micro n'arrivera qu'au lot 6, avec accord).
+- **Le relais ne voit jamais le contenu** : tout ce qui part est chiffré et signé sur l'appareil (libsodium). Ni contenu, ni titre, ni clé dans le code du relais, sa base ou ses journaux. Ne jamais mettre dans le dépôt l'adresse du relais (….ts.net), une adresse IP ou un nom de machine de l'utilisateur.
 - Ne jamais mettre de vraies notes dans le dépôt (dépôt **public**) : ni exports, ni captures, ni logs. Les tests utilisent uniquement des **notes fictives** (`src/**/__fixtures__/`).
 - Ne jamais afficher le contenu des notes ni un mot de passe dans les logs (`console.log`).
 - Un export **en clair** n'a lieu que sur demande explicite de l'utilisateur, avec un avertissement.
-- **Sauvegarde automatique d'Android désactivée** : `android.allowBackup` reste à `false` dans `app.json` (sinon Android peut copier la base, notes comprises, vers le compte Google, sans passer par la permission Internet). Le workflow de production vérifie l'APK final.
+- **Sauvegarde automatique d'Android désactivée** : `android.allowBackup` reste à `false` dans `app.json` (sinon Android peut copier la base, notes comprises, vers le compte Google, sans passer par Sillon). Le workflow de production vérifie l'APK final.
 
 ## Compte local
 - Un seul compte, créé au premier lancement, **stocké sur le téléphone**. Le mot de passe n'est conservé que sous forme d'empreinte (Argon2id ou scrypt), dans `expo-secure-store`.
@@ -44,11 +49,11 @@
 - À partir du lot 2.2, la destination n'est plus forcément pCloud (cahier des charges, F7 « Destination au choix ») : écrire le code de la sauvegarde sans rien supposer de propre à pCloud, sauf dans le réglage par service.
 
 ## Préparer le partage (sans le construire)
-- Le partage avec d'autres personnes et la collaboration sont possibles à long terme (cahier des charges, section 7, « Plus tard ») : **ne rien construire pour eux** (ni serveur, ni réseau, ni fusion automatique), mais ne pas se fermer la porte :
+- La collaboration avec d'autres personnes arrive au lot 8 (cahier des charges, section 7) : **ne rien construire pour elle avant** (ni identités partagées, ni invitations, ni droits), mais ne pas se fermer la porte :
   1. chaque note garde un identifiant unique, sa date de modification, un **identifiant d'auteur** (celui du compte local) et l'appareil de la dernière modification ;
   2. **toutes** les écritures de notes (création, modification, suppression, déplacement) passent par `src/db/`, jamais directement depuis un écran ou un autre module ;
   3. le contenu d'une note ne contient aucun réglage propre au téléphone (ces réglages vivent à part).
-- Le partage simple (lot 2.1) passe par le menu de partage d'Android : il ne demande pas la permission Internet et ne doit jamais l'ajouter.
+- Le partage simple (lot 2.1) passe par le menu de partage d'Android : il n'utilise jamais le réseau.
 
 ## IA locale
 - **100 % sur le téléphone**, avec `llama.rn`. Aucun appel réseau dans le code de l'IA.
@@ -69,7 +74,15 @@
 - **Lot 3** : recherche par le sens et notes liées.
 - **Lot 4** : insights (résumés, tags proposés, questions, bilan de la semaine).
 - **Suite** (cahier des charges, section 7) : lot 1.1 (confort d'écriture, juste après la fusion du lot 2), lot 2.1 (partage simple), lot 4.1 (remise en forme), lot 5 (actions), lot 6 (dictée vocale locale, avec un banc d'essai d'abord).
-- **Synchronisation et collaboration** (lots 7.0, 7, 7.1 et 8) : conception dans `docs/ETUDE_SYNCHRONISATION.md`. Ses règles (relais sur le mini PC, permission Internet limitée à `src/sync/`, clés, Yjs) n'entrent en vigueur qu'au début du lot 7 : ce fichier sera alors mis à jour. D'ici là, les règles « pas de serveur » et « pas de permission Internet » s'appliquent sans exception.
+- **Synchronisation et collaboration** (lots 7.0, 7, 7.1 et 8) : conception dans `docs/ETUDE_SYNCHRONISATION.md`, faisabilité dans `docs/RAPPORT_LOT_7_0.md`. Le lot 7 est découpé en étapes, chacune avec sa branche, son APK testé et sa PR : 7a (règles et essais reportés du lot 7.0), 7b (clé de secours, relais définitif, protocole écrit), 7c (notes dans Yjs, synchronisation, banc de chaos), 7d (appairage, « Mes appareils »), 7e (historique des versions, corbeille, sauvegarde depuis le téléphone).
+
+## Synchronisation (lot 7)
+- **Sillon reste utilisable sans le relais** : chaque appareil garde toutes ses notes ; les modifications attendent dans une file locale.
+- Chiffrement et signatures **uniquement avec libsodium** (XChaCha20-Poly1305, Ed25519, boîtes scellées X25519, BLAKE2b) : aucune cryptographie maison. Deux paires de clés par appareil (signature et boîte). Clés rangées dans `expo-secure-store`, jamais dans la base, le dépôt ou les journaux.
+- Chaque note devient un document Yjs ; `src/db/` matérialise le Markdown dans la table `notes`, que la recherche, l'IA, le partage et la sauvegarde continuent de lire.
+- **La sauvegarde pCloud reste indépendante** de la synchronisation (filet de sécurité) et n'est faite que par le téléphone.
+- Toute modification du protocole ou du format des messages : tests automatiques avec appareils simulés et vrai relais, vecteur partagé app ↔ relais, banc de chaos.
+- L'utilisateur fait lui-même les manipulations sur le mini PC (Debian) : commandes exactes à copier, pas à pas.
 
 ## Design
 Lire [DESIGN.md](DESIGN.md) avant toute modification d'interface et le respecter. Tant que DESIGN.md n'existe pas (lot 0), garder une interface minimale et lisible, sans travail graphique.
