@@ -1,8 +1,20 @@
 # Rapport du lot 7.0 – Faisabilité de la synchronisation
 
-État au 17 décembre 2026 : **lot 7.0 en cours.** Relais installé et mesuré sur le mini PC ; Yjs et
-libsodium mesurés sur le S21 (APK de production, run GitHub 45767200996) : **les deux risques sont levés** ;
-banc Relais prêt (app « Sillon (essai) »), build en attente ; appairage par QR code et tâche de fond à faire.
+État au 17 décembre 2026 : **lot 7.0 terminé.** Relais installé et mesuré sur le mini PC ; Yjs et
+libsodium mesurés sur le S21 (APK de production, run GitHub 45767200996) : **les deux principaux risques
+sont levés.** Les bancs « Relais » et « Appairage par QR code » sont construits (app « Sillon (essai) »,
+APK construit, run 50050554983) mais **pas testés sur le téléphone** : à la demande de l'utilisateur, ces
+essais sont **reportés au lot 7**, dans la vraie Sillon. La tâche de fond n'a pas été mesurée (section 5).
+
+### En bref
+
+| Point de l'étude (section 14) | Résultat | Où |
+| --- | --- | --- |
+| 1. Relais sur le mini PC | **validé** sur le mini PC (mémoire, délai, redémarrages, AdGuard) ; essais depuis le téléphone reportés au lot 7 | section 1 |
+| 2. Yjs et éditeur | **validé** sur le S21 (frappe fluide, curseur gardé, jusqu'à 200 000 caractères) | section 2 |
+| 3. libsodium | **validé** sur le S21 (toutes les fonctions utiles, deux écarts contournés) | section 3 |
+| 4. Appairage par QR code | banc construit et testé sur l'ordinateur ; essai sur appareils reporté au lot 7 | section 4 |
+| 5. Tâche de fond et batterie | non mesuré, reporté au lot 7 | section 5 |
 
 Ce rapport ne contient que des mesures et des noms de bibliothèques : ni note, ni adresse, ni nom de
 machine. Les essais utilisent des textes fictifs (`src/**/__fixtures__/`) ou des octets aléatoires.
@@ -85,7 +97,9 @@ de Tailscale, qui bloque tout le trafic entrant. Accès rétabli par le Wi-Fi de
 
 ### Mesures depuis le téléphone (banc « Relais », app « Sillon (essai) »)
 
-À faire : délai jusqu'au relais, aller-retour vers la tablette, reprise après mode avion, passage
+**Non faites : reportées au lot 7** (décision de l'utilisateur, 17 décembre 2026 : tester directement
+dans la vraie Sillon). Le banc et sa liste de tests restent disponibles (`docs/TESTS_LOT_7_0.md`, C1 à
+C12) : délai jusqu'au relais, aller-retour vers la tablette, reprise après mode avion, passage
 Wi-Fi → 4G, Tailscale coupé, relais redémarré (aucun message perdu ?).
 
 Déjà vérifié sur l'ordinateur (test automatique `src/sync/essai/clientRelais.test.ts`, vrai relais) :
@@ -184,22 +198,90 @@ exactement les mêmes octets.
 
 ## 4. Appairage par QR code (expo-camera)
 
-À faire (étape 5, après accord pour la permission caméra).
+Permission caméra accordée par l'utilisateur pour **« Sillon (essai) » seulement** : les workflows de
+production et de développement la retirent, et celui de production vérifie l'APK final (« ERREUR : l'APK
+de production contient la permission caméra »). Le micro est retiré de tous les APK.
+
+Ce qui est construit (banc « Synchro : appairage par QR code », sans réseau) :
+1. le **nouvel appareil** affiche un QR code « rejoindre » : sa clé de signature, une clé de boîte tirée
+   au sort pour l'appairage, un identifiant d'appairage (≈ 130 caractères) ;
+2. l'**appareil déjà installé** le scanne, calcule **quatre mots de vérification** (empreinte BLAKE2b des
+   deux clés de signature et de l'identifiant, liste de 256 mots), puis affiche un QR code « réponse » :
+   sa clé de signature et la **clé de coffre scellée** pour le nouvel appareil (≈ 200 caractères) ;
+3. le nouvel appareil le scanne, calcule les mêmes mots, ouvre la clé scellée et la garde **seulement si
+   l'utilisateur confirme que les mots sont identiques**. Une empreinte de la clé s'affiche des deux côtés.
+
+| Élément | Choix |
+| --- | --- |
+| Lecture | `expo-camera` (`CameraView`, codes QR seulement), 58.0.14 |
+| Dessin du QR code | `qrcode` 1.5.4, dessiné sur l'appareil (aucune image ni police en ligne), niveau de correction M |
+| Code concerné | `src/sync/essai/pairing.ts`, `src/app/essai-appairage.tsx`, `src/components/QrCode.tsx` |
+
+Vérifié sur l'ordinateur (`pairing.test.ts`, `privacy.test.ts`) : le format se relit exactement, un code
+étranger ou abîmé est refusé, les deux appareils trouvent les mêmes mots et d'autres si une clé change, la
+caméra n'est utilisée que par cet écran. Sur le S21 : bundle construit, fonctions libsodium utilisées
+vérifiées (section 3). **Non vérifié : la lecture réelle par la caméra** (temps de scan, lumière, distance),
+reportée au lot 7 (tests D1 à D7).
 
 ## 5. Synchronisation en tâche de fond et batterie
 
-À faire (étape 4).
+**Non mesuré : reporté au lot 7.** Ce que l'on sait déjà :
+- La sauvegarde quotidienne du lot 2 utilise déjà `expo-background-task` (au plus une fois toutes les
+  15 minutes selon Android, en pratique moins souvent) : le mécanisme fonctionne dans Sillon.
+- La synchronisation prévue (étude 7.2) n'ouvre la connexion **que quand l'app est à l'écran** ; la tâche
+  de fond ne ferait qu'un court échange (envoyer ce qui attend, rattraper le reste) puis fermerait la
+  connexion. Le coût de calcul est négligeable (sections 2 et 3 : moins d'1 ms par message).
+- Reste à mesurer au lot 7 : fréquence réelle de la tâche de fond sur le S21 (avec l'optimisation de
+  batterie de Samsung), durée d'un échange par Tailscale, consommation sur une journée (Réglages >
+  Batterie). Si la tâche de fond s'avère trop rare, la synchronisation à l'ouverture suffit pour l'usage
+  prévu (un téléphone et une tablette, rarement utilisés en même temps).
 
-## Recommandations pour le lot 7 (provisoires)
+## Recommandations pour le lot 7
 
-- Garder l'architecture : relais Node.js sur le mini PC derrière Tailscale Serve, sans pare-feu à ouvrir.
-- Relais : `synchronous = NORMAL`, compactage des messages suivi d'un `VACUUM` périodique, vérification
-  de « Shields Up » à l'installation.
-- Deux paires de clés par appareil (signature Ed25519, boîte X25519).
-- En-tête des messages passé en texte comme donnée associée (limite de react-native-libsodium).
-- Éditeur : garder le branchement « comparaison début / fin + positions relatives » ; partir de la
-  position du curseur pour que le coût d'une frappe ne dépende plus de la longueur de la note.
+**Conclusion : la synchronisation prévue par l'étude est faisable avec les outils choisis.** Aucun
+résultat ne demande de changer d'architecture.
+
+Architecture et relais :
+- Garder le relais Node.js sur le mini PC derrière **Tailscale Serve** (aucun port à ouvrir, certificat
+  automatique), écoute sur `127.0.0.1` seulement, service `systemd` durci. Le prototype `server/` peut
+  servir de base (protocole, signatures, codes d'installation à usage unique, tests).
+- Relais : `PRAGMA synchronous = NORMAL` ; compactage des messages suivi d'un `VACUUM` périodique ;
+  vérification de « Shields Up » par le script d'installation ; aucune donnée de contenu dans les journaux
+  (déjà le cas : seulement démarrage, arrêt et compteurs).
+
+Clés et messages :
+- **Deux paires de clés par appareil** (signature Ed25519, boîte X25519) : la conversion de clé secrète
+  manque dans react-native-libsodium.
+- En-tête des messages passé **en texte** comme donnée associée (limite de react-native-libsodium).
+- Garder l'enveloppe du prototype (arrondi de taille, XChaCha20-Poly1305, signature de l'en-tête et du
+  contenu) et le **vecteur partagé** app ↔ relais dans les tests.
+
+Éditeur et Yjs :
+- Garder le branchement « comparaison début / fin + positions relatives » ; partir de la position du
+  curseur pour que le coût d'une frappe ne dépende plus de la longueur de la note.
+- Garder la cale de tirage au hasard (`webcryptoShim.ts`) : pas de dépendance de plus.
+
+Appairage :
+- Reprendre le banc : deux QR codes, quatre mots, clé de coffre scellée, confirmation obligatoire.
+  Prévoir une liste de mots plus longue (2 048 mots, comme la clé de secours) pour que quatre mots
+  suffisent à détecter un intrus.
+
+**Essais reportés, à faire au début du lot 7 dans la vraie Sillon** (avant la migration des notes vers Yjs) :
+1. relais depuis le téléphone et la tablette : délai, reprise après mode avion, Wi-Fi → 4G, Tailscale
+   coupé, relais redémarré, aucun message perdu (tests C1 à C12) ;
+2. appairage réel par la caméra (tests D1 à D7) ;
+3. tâche de fond et batterie sur une journée (section 5).
+
+Si l'un de ces essais échoue, s'arrêter et revoir le point concerné avant d'aller plus loin.
 
 ## Mises à jour proposées pour le cahier des charges
 
-À rédiger en fin de lot.
+À valider par l'utilisateur avant modification de `docs/CAHIER_DES_CHARGES.md` :
+1. **Section 7, lot 7.0** : ajouter « terminé, rapport `docs/RAPPORT_LOT_7_0.md` ; essais sur appareils
+   du relais, de l'appairage et de la tâche de fond reportés au début du lot 7 ».
+2. **Section 7, lot 7** : ajouter en tête « essais reportés du lot 7.0 (relais depuis les appareils,
+   appairage par caméra, tâche de fond et batterie) ».
+3. **Permission caméra** : préciser qu'elle arrive au lot 7, pour l'appairage seulement (pas de micro).
+   Jusque-là, seule l'app « Sillon (essai) » l'a.
+4. **App « Sillon (essai) »** : mentionner cette troisième app (bancs réseau, sans note), installée à
+   côté de Sillon et à désinstaller une fois le lot 7 testé.

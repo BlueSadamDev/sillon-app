@@ -34,6 +34,9 @@ Tests sur le téléphone : [docs/TESTS_LOT_3.md](docs/TESTS_LOT_3.md).
   après un avertissement (le fichier n'est pas protégé).
 - Les bancs d'essai du lot 0 restent accessibles depuis l'écran Compte. Résultats :
   [docs/RAPPORT_LOT_0.md](docs/RAPPORT_LOT_0.md).
+- Faisabilité de la synchronisation (lot 7.0) : bancs « Yjs et éditeur » et « fonctions libsodium » dans
+  les bancs d'essai ; aucune note réelle n'est touchée. Résultats et recommandations :
+  [docs/RAPPORT_LOT_7_0.md](docs/RAPPORT_LOT_7_0.md). Prototype du relais (mini PC) : [server/INSTALLATION.md](server/INSTALLATION.md).
 
 ## Lancer l'app (build de développement)
 
@@ -48,6 +51,10 @@ Tests sur le téléphone : [docs/TESTS_LOT_3.md](docs/TESTS_LOT_3.md).
 - **Production** (`build-apk.yml`) : onglet Actions > « Build APK de production » > Run workflow.
   Il demande les 4 secrets de signature (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
   `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS`). Le build échoue si l'APK contient la permission Internet.
+
+- **Sillon (essai)** (`build-essai-apk.yml`) : onglet Actions > « Build APK d'essai (synchro, lot 7.0) » > Run workflow.
+  Aucun secret. App à part (sans note) qui s'installe à côté de Sillon, avec Internet et la caméra, pour
+  les bancs du relais et de l'appairage (lot 7.0). Les deux autres APK n'ont pas la caméra.
 
 Installer l'APK : à la fin du build, télécharger l'« artifact » (un fichier ZIP), l'ouvrir et copier le
 fichier `.apk` sur le téléphone, puis l'ouvrir pour l'installer.

@@ -1,5 +1,8 @@
 # Tests du lot 7.0 sur le Samsung S21 (et la tablette)
 
+> **17 décembre 2026 :** A et B faits. C et D **reportés au début du lot 7**, à refaire dans la vraie
+> Sillon (décision de l'utilisateur) ; ces listes servent de base.
+
 Deux APK, construits depuis la branche `lot-7-0-faisabilite-synchro` :
 - **APK de production** (artefact `sillon-apk`, run 45767200996) : s'installe par-dessus Sillon et garde
   les notes. Les bancs n'y touchent pas. Sert aux parties A et B (sans réseau).
@@ -92,7 +95,7 @@ Envoie-moi des captures du journal des deux appareils (D2 et D3).
 
 ## E. Tâche de fond et batterie
 
-À venir (étape 4 du lot) : cette liste sera complétée.
+Non construit : reporté au lot 7 (rapport, section 5).
 
 ## À la fin
 
