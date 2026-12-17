@@ -276,7 +276,7 @@ Si l'un de ces essais échoue, s'arrêter et revoir le point concerné avant d'a
 
 ## Mises à jour proposées pour le cahier des charges
 
-À valider par l'utilisateur avant modification de `docs/CAHIER_DES_CHARGES.md` :
+Appliquées dans `docs/CAHIER_DES_CHARGES.md` (version 0.11, validée par l'utilisateur le 17 décembre 2026) :
 1. **Section 7, lot 7.0** : ajouter « terminé, rapport `docs/RAPPORT_LOT_7_0.md` ; essais sur appareils
    du relais, de l'appairage et de la tâche de fond reportés au début du lot 7 ».
 2. **Section 7, lot 7** : ajouter en tête « essais reportés du lot 7.0 (relais depuis les appareils,
