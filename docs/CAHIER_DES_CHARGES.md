@@ -1,7 +1,8 @@
 # Cahier des charges – Sillon
 
 Nom de l'app : **Sillon** (application de notes personnelle avec IA locale).
-Version : 0.10 (24 novembre 2026). Changements par rapport à la 0.9 : précisions du lot 3 (F4 et F5 : recherche par le sens, notes liées, seuil réglable, notes longues).
+Version : 0.11 (17 décembre 2026). Changements par rapport à la 0.10 : fin du lot 7.0 (section 7 : essais sur appareils reportés au début du lot 7), permission caméra limitée à l'appairage du lot 7 et app « Sillon (essai) » (section 3).
+Version 0.10 (24 novembre 2026). Changements par rapport à la 0.9 : précisions du lot 3 (F4 et F5 : recherche par le sens, notes liées, seuil réglable, notes longues).
 Version 0.9 (24 novembre 2026). Changements par rapport à la 0.8 : synchronisation entre le téléphone et une tablette Android par un relais sur le mini PC via Tailscale (lots 7.0, 7 et 7.1), collaboration à plusieurs (lot 8), d'après `docs/ETUDE_SYNCHRONISATION.md` ; destination de sauvegarde au choix (lot 2.2) ; clé de secours unique pour le coffre et la sauvegarde (lot 7) ; sauvegarde automatique d'Android désactivée (section 6).
 Version 0.8 (24 novembre 2026). Changements par rapport à la 0.7 : accès au dossier pCloud déclaré perdu seulement après plusieurs essais espacés (F7), choix du lot 2.1 pour le partage simple (F10).
 Version 0.7 (24 novembre 2026). Changements par rapport à la 0.6 : auteur et appareil précisés (3.1), vérifications pCloud du lot 2 (section 8).
@@ -29,6 +30,10 @@ Version 0.4 (22 novembre 2026). Changements par rapport à la 0.3 (décisions du
 | Synchronisation (lot 7) | Mêmes notes sur le téléphone et la tablette | Relais Node.js sur le mini PC (Minisforum Z83-F, sous Debian), joint uniquement par Tailscale ; notes en documents Yjs, messages chiffrés (XChaCha20-Poly1305) et signés (Ed25519) par les appareils ; voir `docs/ETUDE_SYNCHRONISATION.md` |
 
 L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier dans le dossier pCloud, c'est l'app pCloud qui l'envoie dans le cloud. À partir du lot 7, la permission Internet est ajoutée, **limitée au module de synchronisation et à l'adresse Tailscale du relais** (étude, section 3).
+
+**Caméra** : la permission caméra n'arrive qu'au lot 7, **pour l'appairage par QR code seulement** (sans micro). Jusque-là, les APK de production et de développement ne l'ont pas (vérifié par le build de production).
+
+**App « Sillon (essai) »** (lot 7.0) : troisième APK, construit par `build-essai-apk.yml`, installé à côté de Sillon avec sa propre base vide (aucune note). Il est le seul à avoir Internet et la caméra, pour les bancs d'essai du relais et de l'appairage. À désinstaller une fois le lot 7 testé.
 
 ## 3. Données
 
@@ -188,8 +193,8 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
   - 5b : actions implicites proposées par l'IA, validées une par une ;
   - 5c : vue « Ma semaine ».
 - **Lot 6 – Dictée vocale locale** (F11) : d'abord un banc d'essai (taille et vitesse des modèles Whisper sur le S21, qualité en français, cohabitation avec le modèle de rédaction en mémoire), puis le bouton micro dans la capture et l'éditeur.
-- **Lot 7.0 – Faisabilité de la synchronisation** (étude, section 14) : relais prototype sur le Z83-F via Tailscale, Yjs et branchement de l'éditeur, fonctions libsodium (signatures, boîtes scellées), appairage par QR code, tâche de fond et batterie. Rapport dans `docs/RAPPORT_LOT_7_0.md`.
-- **Lot 7 – Duo téléphone et tablette** : installation du relais, clé de coffre, appairage par QR code et quatre mots de vérification, **clé de secours unique** (24 mots dont sont tirées la clé de coffre et la clé de sauvegarde, qui remplace le mot de passe de sauvegarde ; les anciennes sauvegardes restent lisibles avec l'ancien mot de passe), écran « Mes appareils » (retrait, effacement à distance), migration des notes vers Yjs, synchronisation, historique des versions, test `networkGuard`, banc de chaos, sauvegarde depuis l'appareil désigné.
+- **Lot 7.0 – Faisabilité de la synchronisation** (étude, section 14) : relais prototype sur le Z83-F via Tailscale, Yjs et branchement de l'éditeur, fonctions libsodium (signatures, boîtes scellées), appairage par QR code, tâche de fond et batterie. Rapport dans `docs/RAPPORT_LOT_7_0.md`. **Terminé** (17 décembre 2026) : relais validé sur le mini PC, Yjs et libsodium validés sur le S21 ; essais sur appareils du relais, de l'appairage et de la tâche de fond reportés au début du lot 7.
+- **Lot 7 – Duo téléphone et tablette** : d'abord les **essais reportés du lot 7.0** dans la vraie Sillon (relais depuis le téléphone et la tablette, appairage par la caméra, tâche de fond et batterie ; arrêt si l'un échoue), puis installation du relais, clé de coffre, appairage par QR code et quatre mots de vérification, **clé de secours unique** (24 mots dont sont tirées la clé de coffre et la clé de sauvegarde, qui remplace le mot de passe de sauvegarde ; les anciennes sauvegardes restent lisibles avec l'ancien mot de passe), écran « Mes appareils » (retrait, effacement à distance), migration des notes vers Yjs, synchronisation, historique des versions, test `networkGuard`, banc de chaos, sauvegarde depuis l'appareil désigné.
 - **Lot 7.1 – Écran tablette** : affichage en deux colonnes (liste à gauche, note à droite).
 - **Lot 8 – Collaboration** (étude, section 11) : identités, espaces partagés avec leur propre clé, invitations, droits lecture / écriture appliqués par signature, présence, commentaires, règle IA, cadrage des données personnelles. Complément au cahier des charges à écrire avant le lot.
 - **Ordre retenu** (24 novembre 2026) : lots 7.0 et 7 juste après le lot 3, avant les lots 4, 4.1 et 5. Mini PC sous Debian ; sauvegarde pCloud faite par le téléphone (étude, section 13).
