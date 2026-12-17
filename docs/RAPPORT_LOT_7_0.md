@@ -1,8 +1,8 @@
 # Rapport du lot 7.0 – Faisabilité de la synchronisation
 
-État au 16 décembre 2026 : **lot 7.0 en cours.** Relais installé et mesuré sur le mini PC ; bancs Yjs et
-libsodium construits (APK de production, run GitHub 45767200996), à mesurer sur le S21 ; banc Relais
-prêt (app « Sillon (essai) »), build en attente ; appairage par QR code et tâche de fond à faire.
+État au 17 décembre 2026 : **lot 7.0 en cours.** Relais installé et mesuré sur le mini PC ; Yjs et
+libsodium mesurés sur le S21 (APK de production, run GitHub 45767200996) : **les deux risques sont levés** ;
+banc Relais prêt (app « Sillon (essai) »), build en attente ; appairage par QR code et tâche de fond à faire.
 
 Ce rapport ne contient que des mesures et des noms de bibliothèques : ni note, ni adresse, ni nom de
 machine. Les essais utilisent des textes fictifs (`src/**/__fixtures__/`) ou des octets aléatoires.
@@ -93,10 +93,41 @@ reconnexion automatique et rattrapage dans l'ordre, sans perte.
 
 ## 2. Yjs et branchement de l'éditeur
 
-À mesurer sur le S21 (banc « Synchro : Yjs et éditeur », APK de production du run 45767200996).
+Samsung S21, APK de production (run 45767200996), moteur **Hermes**, 17 décembre 2026.
 
-Déjà établi :
-- **Yjs tourne avec Hermes** à une condition : sa bibliothèque `lib0` cherche un module de tirage au
+### Mesure automatique (banc « Yjs et éditeur »)
+
+1 922 frappes simulées par taille (lettres au curseur, effacements, déplacements, collages de
+200 caractères), et une insertion d'un « faux deuxième appareil » toutes les 50 frappes.
+
+| Texte | Frappe (comparaison + opération Yjs) | Modification reçue (curseur compris) | Modification envoyée | État Yjs / texte | Encodage / relecture de l'état | Mêmes textes, curseur gardé |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 000 car. | médiane 0,25 ms, 95 % < 0,35 ms, pire 4,05 ms | médiane 0,19 ms, pire 0,47 ms | 27 octets | 15 Kio / 6 Kio | 2,8 / 4,6 ms | oui, oui |
+| 10 000 car. | médiane 0,72 ms, 95 % < 0,85 ms, pire 1,97 ms | médiane 0,27 ms, pire 0,52 ms | 27 octets | 24 Kio / 15 Kio | 3,7 / 4,1 ms | oui, oui |
+| 50 000 car. | médiane 2,86 ms, 95 % < 3,11 ms, pire 6,54 ms | médiane 0,37 ms, pire 1,12 ms | 30 octets | 66 Kio / 54 Kio | 6,5 / 4,3 ms | oui, oui |
+| 200 000 car. | médiane 11 ms, 95 % < 12 ms, pire 15 ms | médiane 0,56 ms, pire 8,75 ms | 30 octets | 216 Kio / 200 Kio | 16 / 5,7 ms | oui, oui |
+
+### Frappe réelle (éditeur d'essai, faux appareil qui insère un mot toutes les 2 s)
+
+50 000 et 200 000 caractères, frappe rapide avec effacements et collage à 10 000 caractères :
+**frappe fluide, pas de saut du curseur, aucune lettre perdue**, deux appareils identiques
+(retour de l'utilisateur, tests B2 à B4).
+
+### Constats
+- **Le premier risque du lot 7.0 est levé** : Yjs tourne avec Hermes, la frappe reste fluide et le
+  curseur reste en place quand une modification arrive d'un autre appareil.
+- Le temps d'une frappe **augmente avec la longueur du texte** (0,25 ms à 1 000 caractères, 11 ms à
+  200 000). Il vient de la comparaison des deux textes, qui relit le texte entier à chaque frappe ;
+  l'opération Yjs elle-même est négligeable (une modification reçue reste sous 1 ms). À 200 000
+  caractères (une note d'une centaine de pages), on reste sous les 16 ms d'une image à l'écran.
+  Piste pour le lot 7 : partir de la position du curseur pour ne comparer que la zone modifiée.
+- **Petits messages** : une frappe produit une modification Yjs d'environ 30 octets (avant
+  chiffrement et arrondi de taille). L'état Yjs complet pèse à peine plus que le texte (+ 8 % à
+  200 000 caractères après 1 922 frappes).
+- Yjs demande une cale pour le tirage au hasard sous React Native (voir ci-dessous) : elle fonctionne.
+
+### Mise en place
+- Yjs tourne avec Hermes à une condition : sa bibliothèque `lib0` cherche un module de tirage au
   hasard (`isomorphic-webcrypto`) absent de React Native. Remplacé par une cale de quelques lignes qui
   utilise libsodium (`src/sync/essai/webcryptoShim.ts`, branchée dans `metro.config.js`), sans dépendance de plus.
 - Branchement prototype (`src/sync/essai/yjsBinding.ts`) : une seule opération « supprimer / insérer »
@@ -107,10 +138,31 @@ Déjà établi :
 
 ## 3. Fonctions libsodium (react-native-libsodium 1.7.0)
 
-À vérifier sur le S21 (banc « Synchro : fonctions libsodium » : présence, valeurs de référence RFC 8032
-et RFC 7693, refus attendus, vitesse).
+Samsung S21, APK de production (run 45767200996), 17 décembre 2026 (banc « Synchro : fonctions libsodium »).
 
-Déjà établi par lecture de la bibliothèque :
+- **Présence** : 15 fonctions sur 16 ; absente : `crypto_sign_ed25519_sk_to_curve25519` (déjà repéré
+  par lecture de la bibliothèque).
+- **Exactitude** : 14 vérifications sur 15 réussies. Valeurs de référence retrouvées (Ed25519 RFC 8032,
+  BLAKE2b RFC 7693, dérivation de clé calculée sur l'ordinateur) ; tous les refus attendus ont lieu
+  (signature d'un autre appareil, message modifié, boîte scellée abîmée ou pour un autre appareil,
+  message chiffré déplacé). Seul « non » : la **donnée associée en octets** est toujours refusée
+  (limite du lot 0) ; l'enveloppe passe donc son en-tête en texte, ce qui suffit.
+
+| Opération (S21) | Temps moyen |
+| --- | --- |
+| Paire de clés Ed25519 | 0,061 ms |
+| Signature Ed25519 (1 Kio) | 0,032 ms |
+| Vérification Ed25519 (1 Kio) | 0,039 ms |
+| Paire de clés X25519 | 0,012 ms |
+| Boîte scellée (32 octets) / ouverture | 0,038 / 0,028 ms |
+| BLAKE2b-256 (1 Kio / 64 Kio) | 0,002 / 0,057 ms |
+| Dérivation de clé (`crypto_kdf`) | 0,001 ms |
+| XChaCha20-Poly1305 (1 Kio / 64 Kio) | 0,003 / 0,135 ms |
+
+Constat : **toutes les fonctions du protocole sont là et justes, et leur coût est négligeable** (moins
+de 0,2 ms par message, même de 64 Kio).
+
+Fonctions par besoin :
 
 | Besoin (étude, section 5) | Fonction | Présente |
 | --- | --- | --- |
@@ -143,6 +195,9 @@ exactement les mêmes octets.
 - Relais : `synchronous = NORMAL`, compactage des messages suivi d'un `VACUUM` périodique, vérification
   de « Shields Up » à l'installation.
 - Deux paires de clés par appareil (signature Ed25519, boîte X25519).
+- En-tête des messages passé en texte comme donnée associée (limite de react-native-libsodium).
+- Éditeur : garder le branchement « comparaison début / fin + positions relatives » ; partir de la
+  position du curseur pour que le coût d'une frappe ne dépende plus de la longueur de la note.
 
 ## Mises à jour proposées pour le cahier des charges
 

@@ -12,23 +12,23 @@ contenu d'une vraie note, ni l'adresse du relais.
 
 ## A. Fonctions libsodium (APK de production, téléphone)
 
-- [ ] **A1. Présence.** « Synchro : fonctions libsodium » > « Fonctions présentes ». Attendu :
+- [x] **A1. Présence.** « Synchro : fonctions libsodium » > « Fonctions présentes ». Attendu :
   15 sur 16, seule absente `crypto_sign_ed25519_sk_to_curve25519`.
-- [ ] **A2. Exactitude.** « Résultats exacts et refus attendus ». Attendu : toutes les lignes « OK »,
+- [x] **A2. Exactitude.** (14 sur 15 : la donnée associée en octets est toujours refusée, comme au lot 0.) « Résultats exacts et refus attendus ». Attendu : toutes les lignes « OK »,
   sauf peut-être la dernière (« donnée associée en octets »), qui dira si la limite du lot 0 existe toujours.
-- [ ] **A3. Vitesse.** « Mesurer la vitesse » : capture du journal.
+- [x] **A3. Vitesse.** « Mesurer la vitesse » : capture du journal.
 
 ## B. Yjs et éditeur (APK de production, téléphone)
 
-- [ ] **B1. Mesure automatique.** « Synchro : Yjs et éditeur » > « Mesurer la frappe automatique ».
+- [x] **B1. Mesure automatique.** « Synchro : Yjs et éditeur » > « Mesurer la frappe automatique ».
   Attendre la fin des 4 tailles (jusqu'à 1 minute pour 200 000 caractères). Capture du journal ;
   attendu « mêmes textes : oui » et « curseur gardé : oui » à chaque taille.
-- [ ] **B2. Frappe réelle, 50 000 caractères.** Ouvrir l'éditeur d'essai à 50 000, démarrer le faux
+- [x] **B2. Frappe réelle, 50 000 caractères.** Ouvrir l'éditeur d'essai à 50 000, démarrer le faux
   appareil, taper normalement environ 1 minute à un endroit du texte, puis « Comparer les deux appareils ».
   Noter : la frappe est-elle fluide ? le curseur saute-t-il quand un mot arrive ? une lettre se perd-elle ?
   Attendu : « Deux appareils identiques : oui » et « Mots reçus encore présents : N sur N ».
-- [ ] **B3. Frappe réelle, 200 000 caractères.** Même essai. Noter si la frappe ralentit.
-- [ ] **B4. Frappe rapide et suppressions.** À 10 000 caractères, faux appareil actif : taper vite,
+- [x] **B3. Frappe réelle, 200 000 caractères.** Même essai. Noter si la frappe ralentit.
+- [x] **B4. Frappe rapide et suppressions.** À 10 000 caractères, faux appareil actif : taper vite,
   effacer des mots entiers, coller un paragraphe. Mêmes vérifications qu'en B2.
 
 ## C. Relais (APK « Sillon (essai) », téléphone et tablette, Tailscale allumé)
