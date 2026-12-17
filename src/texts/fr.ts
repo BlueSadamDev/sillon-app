@@ -375,6 +375,7 @@ export const t = {
     yjs: 'Synchro : Yjs et éditeur',
     sodium: 'Synchro : fonctions libsodium',
     relay: 'Synchro : relais (réseau)',
+    pairing: 'Synchro : appairage par QR code',
   },
   common: {
     running: 'Essai en cours…',
@@ -438,6 +439,24 @@ export const t = {
     pullAll: 'Rattraper : tout redemander au relais',
     status: (state: string, sent: number, acked: number, pending: number, reconnects: number) =>
       `État : ${state} · envoyés ${sent} · accusés ${acked} · en attente ${pending} · reconnexions ${reconnects}`,
+  },
+  pairingBench: {
+    title: 'Banc d’essai : appairage',
+    intro:
+      'Relie deux appareils d’essai par QR code : le nouvel appareil reçoit la clé de coffre d’essai, sans qu’elle passe par le réseau. Aucune vraie note, aucune vraie clé.',
+    roleNew: 'Je suis le nouvel appareil (afficher mon code)',
+    roleOld: 'Je suis l’appareil déjà installé (scanner)',
+    showNew: 'Fais scanner ce code par l’appareil déjà installé, puis scanne sa réponse.',
+    showOld: 'Fais scanner ce code par le nouvel appareil.',
+    scan: 'Ouvrir la caméra et scanner',
+    stopScan: 'Fermer la caméra',
+    askCamera: 'Autoriser la caméra',
+    cameraRefused: 'Caméra refusée. Tu peux l’autoriser dans les réglages Android de Sillon (essai).',
+    words: 'Mots de vérification (les mêmes sur les deux écrans ?)',
+    fingerprint: (fp: string) => `Empreinte de la clé de coffre : ${fp}`,
+    keep: 'Les mots sont identiques : garder la clé reçue',
+    cancel: 'Les mots diffèrent : annuler',
+    restart: 'Recommencer',
   },
   sodiumBench: {
     title: 'Banc d’essai : libsodium',

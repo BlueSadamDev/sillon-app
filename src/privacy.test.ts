@@ -66,6 +66,11 @@ describe('confidentialité', () => {
     expect(users.map((f) => path.relative(ROOT, f))).toEqual([path.join('src', 'app', 'essai-relais.tsx')]);
   });
 
+  it('la caméra n’est utilisée que par l’écran du banc « Appairage » (masqué hors Sillon (essai))', () => {
+    const users = files.filter((f) => /from 'expo-camera'/.test(fs.readFileSync(f, 'utf8')));
+    expect(users.map((f) => path.relative(ROOT, f))).toEqual([path.join('src', 'app', 'essai-appairage.tsx')]);
+  });
+
   it('ne contient aucune adresse Internet hors des notes fictives', () => {
     const found: string[] = [];
     for (const file of files.filter((f) => !f.includes(`${path.sep}__fixtures__${path.sep}`))) {
@@ -100,7 +105,13 @@ describe('confidentialité', () => {
     const essai = wf('build-essai-apk.yml');
     expect(essai).toContain('com.bluesadamdev.sillon.essai');
     expect(essai).toContain('sillonEssaiReseau = true');
-    for (const other of ['build-apk.yml', 'build-dev-apk.yml']) expect(wf(other)).not.toContain('sillonEssaiReseau');
+    for (const other of ['build-apk.yml', 'build-dev-apk.yml']) {
+      expect(wf(other)).not.toContain('sillonEssaiReseau');
+      // La caméra (QR code d'appairage) est retirée de tous les APK sauf « Sillon (essai) ».
+      expect(wf(other)).toContain('android.permission.CAMERA');
+    }
+    expect(essai).not.toContain('android.permission.CAMERA');
+    expect(wf('build-apk.yml')).toContain('contient la permission caméra');
     const app = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8'));
     expect(app.expo.extra?.sillonEssaiReseau).toBeUndefined();
   });

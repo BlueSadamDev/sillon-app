@@ -51,7 +51,7 @@ async function loadOrCreate(name: string, create: () => Uint8Array): Promise<Uin
 /** Identité de l'appareil d'essai, créée au premier usage puis gardée. */
 export async function testIdentity(): Promise<TestIdentity> {
   const secretKey = await loadOrCreate(SIGN_KEY, () => crypto_sign_keypair().privateKey);
-  const vaultKey = await loadOrCreate(VAULT_KEY, () => randombytes_buf(32));
+  const vaultKey = await loadVaultKey();
   // Clé secrète Ed25519 de libsodium = graine (32 octets) + clé publique (32 octets).
   return { deviceId: toBase64Url(secretKey.slice(32)), secretKey, crypto: sodiumEnvelopeCrypto(secretKey, vaultKey) };
 }
@@ -60,4 +60,14 @@ export async function testIdentity(): Promise<TestIdentity> {
 export function sharedVectorSignature(seedHex: string, data: Uint8Array): string {
   const seed = Uint8Array.from(seedHex.match(/../g)!.map((h) => parseInt(h, 16)));
   return toBase64(crypto_sign_detached(data, crypto_sign_seed_keypair(seed).privateKey));
+}
+
+/** Clé de coffre de l'appareil d'essai (créée si besoin). */
+export async function loadVaultKey(): Promise<Uint8Array> {
+  return loadOrCreate(VAULT_KEY, () => randombytes_buf(32));
+}
+
+/** Remplace la clé de coffre d'essai par celle reçue d'un autre appareil (appairage). */
+export async function replaceVaultKey(key: Uint8Array): Promise<void> {
+  await SecureStore.setItemAsync(VAULT_KEY, toBase64(key));
 }

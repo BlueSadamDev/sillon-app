@@ -67,9 +67,32 @@ Avant de commencer : sur le mini PC, `sillon-relais code` donne un code d'instal
   taille, rien d'autre. `sudo journalctl -u sillon-relais -n 30` : seulement des lignes de démarrage
   et de compteurs.
 
-## D. Appairage par QR code et tâche de fond
+## D. Appairage par QR code (APK « Sillon (essai) », téléphone et tablette)
 
-À venir (étapes 4 et 5 du lot) : cette liste sera complétée.
+Sillon (essai) → « Bancs d'essai » → « Synchro : appairage par QR code », sur les deux appareils.
+Aucun réseau n'est utilisé : le Wi-Fi peut même être coupé.
+
+- [ ] **D1. Permission caméra.** Tablette : « Je suis le nouvel appareil » (un QR code s'affiche).
+  Téléphone : « Je suis l'appareil déjà installé », puis « Autoriser la caméra ». Attendu : Android
+  demande l'accès à la caméra **seulement** (pas au micro). Accepter.
+- [ ] **D2. Premier scan.** Téléphone : « Ouvrir la caméra et scanner », viser le QR code de la tablette.
+  Attendu : le code est lu en quelques secondes (le journal donne le temps), puis le téléphone affiche
+  quatre mots, une empreinte et son propre QR code.
+- [ ] **D3. Deuxième scan.** Tablette : « Ouvrir la caméra et scanner », viser le QR code du téléphone.
+  Attendu : la tablette affiche **les mêmes quatre mots et la même empreinte** que le téléphone.
+- [ ] **D4. Garder la clé.** Tablette : « Les mots sont identiques : garder la clé reçue ».
+- [ ] **D5. Mauvais code.** Recommencer, et sur le téléphone scanner un autre QR code (n'importe
+  lequel, par exemple sur un emballage). Attendu : « Code refusé », rien ne plante.
+- [ ] **D6. Lisibilité.** Noter dans quelles conditions le scan marche mal (peu de lumière, écran de
+  la tablette à faible luminosité, distance). Une phrase suffit.
+- [ ] **D7. Ni caméra ni appairage ailleurs.** Dans la vraie Sillon : pas de bouton « appairage » dans
+  les bancs d'essai, et dans Réglages Android → Applis → Sillon → Autorisations : pas de caméra.
+
+Envoie-moi des captures du journal des deux appareils (D2 et D3).
+
+## E. Tâche de fond et batterie
+
+À venir (étape 4 du lot) : cette liste sera complétée.
 
 ## À la fin
 
