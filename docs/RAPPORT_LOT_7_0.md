@@ -65,7 +65,8 @@ Constats :
 - **La mémoire comptée par `systemd` inclut le cache disque** de la base, que Debian libère au besoin.
   Le plafond de 256 Mo n'a provoqué aucun arrêt. Avec 4 Go, AdGuard Home et le relais cohabitent sans gêne.
 - **La base ne rétrécit pas seule** après effacement (228 Mo après la charge 2). Corrigé : le test de
-  charge compacte la base à la fin, et `sillon-relais compacter` le fait à la demande. Au lot 7, le
+  charge compacte la base à la fin, et `sillon-relais compacter` le fait à la demande
+  (vérifié sur le mini PC : 228 Mo → 32 Kio, relais et Tailscale Serve revenus seuls). Au lot 7, le
   compactage des messages (étude 7.3) devra être suivi d'un `VACUUM` périodique.
 
 ### Incident : mini PC injoignable par Tailscale après un redémarrage
