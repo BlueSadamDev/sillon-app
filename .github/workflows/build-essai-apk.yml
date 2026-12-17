@@ -1,0 +1,78 @@
+name: Build APK d'essai (synchro, lot 7.0)
+
+# APK « Sillon (essai) » pour les bancs réseau du lot 7.0 (relais sur le mini PC via Tailscale).
+# - Identifiant propre (com.bluesadamdev.sillon.essai) : installé À CÔTÉ de Sillon, avec sa propre base,
+#   vide. Tes vraies notes n'y sont jamais.
+# - Permission Internet présente : c'est la seule app Sillon qui l'a. L'APK de production ne change pas.
+# - Compilé en mode release (vitesse réelle, pas besoin d'ordinateur allumé), signé avec la clé
+#   d'essai standard d'Android : aucun secret nécessaire.
+# Déclenchement uniquement manuel : onglet Actions > "Run workflow".
+on:
+  workflow_dispatch:
+
+jobs:
+  build-essai-apk:
+    runs-on: ubuntu-latest
+    env:
+      # Supprime les warnings npm pour que expo-modules-autolinking
+      # puisse parser la sortie JSON de npm list --json (erreur generateInlineModules)
+      npm_config_warn: "false"
+
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances du projet
+        run: npm ci --no-audit --no-fund
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Identifiant, nom et bancs réseau propres à l'app d'essai
+        run: |
+          VERSION_CODE=$((1 + GITHUB_RUN_NUMBER))
+          jq ".expo.android.package = \"com.bluesadamdev.sillon.essai\"
+            | .expo.name = \"Sillon (essai)\"
+            | .expo.extra.sillonEssaiReseau = true
+            | .expo.android.blockedPermissions += [\"android.permission.SYSTEM_ALERT_WINDOW\"]
+            | .expo.android.versionCode = $VERSION_CODE" app.json > app.json.tmp && mv app.json.tmp app.json
+          echo "versionCode : $VERSION_CODE"
+
+      - name: Générer le projet natif Android
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Compiler l'APK release (clé d'essai standard)
+        run: |
+          chmod +x android/gradlew
+          cd android && ./gradlew assembleRelease --no-daemon
+
+      - name: Vérifier l'APK (identifiant d'essai, sauvegarde Android désactivée)
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          "$AAPT" dump badging "$APK" | grep "^package:"
+          if ! "$AAPT" dump badging "$APK" | grep -q "name='com.bluesadamdev.sillon.essai'"; then
+            echo "ERREUR : l'APK d'essai n'a pas son propre identifiant"; exit 1
+          fi
+          echo "Permissions de l'APK :"
+          "$AAPT" dump permissions "$APK"
+          LINE=$("$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep "android:allowBackup" || true)
+          if ! echo "$LINE" | grep -q "0x0$"; then
+            echo "ERREUR : la sauvegarde automatique d'Android n'est pas désactivée (allowBackup)"; exit 1
+          fi
+          echo "OK : identifiant d'essai, sauvegarde automatique d'Android désactivée"
+
+      - name: Déposer l'APK (artefact téléchargeable)
+        uses: actions/upload-artifact@v7
+        with:
+          name: sillon-essai-apk
+          path: android/app/build/outputs/apk/release/*.apk
