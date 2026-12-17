@@ -13,6 +13,8 @@ import { OfferBackup } from '@/backup/ui/OfferBackup';
 import { StartupScreen } from '@/components/StartupScreen';
 import { ToastProvider } from '@/components/Toast';
 import { clearSharedFiles } from '@/share/send';
+// Banc du lot 7a : déclare la tâche de fond d'essai (Android peut la lancer sans ouvrir d'écran).
+import '@/sync/essai/backgroundBench';
 import { t } from '@/texts/fr';
 import { colors, FONT_FILES } from '@/theme';
 
@@ -67,6 +69,7 @@ function Gate() {
           <Stack.Screen name="essai-libsodium" options={{ title: t.sodiumBench.title }} />
           <Stack.Screen name="essai-relais" options={{ title: t.relayBench.title }} />
           <Stack.Screen name="essai-appairage" options={{ title: t.pairingBench.title }} />
+          <Stack.Screen name="essai-fond" options={{ title: t.backgroundBench.title }} />
           <Stack.Screen name="modele" options={{ headerShown: false }} />
         </Stack>
         </SemanticProvider>

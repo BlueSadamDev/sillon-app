@@ -1,5 +1,5 @@
 // Banc d'essai du lot 7.0 : relais sur le mini PC via Tailscale (étude, sections 4, 7 et 14).
-// N'existe que dans l'app « Sillon (essai) ». Contenu fictif, chiffré sur l'appareil avant l'envoi.
+// Contenu fictif, chiffré sur l'appareil avant l'envoi : le relais ne peut pas le lire.
 import * as SecureStore from 'expo-secure-store';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
@@ -9,15 +9,13 @@ import { errorText } from '@/backup/folder';
 import { BenchButton, BenchScreen, LogView, P } from '@/components/Bench';
 import { useLog } from '@/components/useLog';
 import { makeFakeText } from '@/sync/essai/__fixtures__/fakeText';
-import { NETWORK_BENCHES } from '@/sync/essai/buildFlags';
 import { RelayClient, relayUrl, type ClientEvent } from '@/sync/essai/clientRelais';
 import { randomId, SHARED_VECTOR, signedBytes, type Envelope } from '@/sync/essai/envelope';
-import { sharedVectorSignature, testIdentity } from '@/sync/essai/sodiumCrypto';
+import { RELAY_ADDRESS_KEY, sharedVectorSignature, testIdentity } from '@/sync/essai/sodiumCrypto';
 import { ms, stats } from '@/sync/essai/yjsBench';
 import { colors } from '@/theme';
 import { t } from '@/texts/fr';
 
-const ADDRESS_KEY = 'essai-synchro-adresse';
 const STREAM_INTERVAL_MS = 2000;
 const ECHO = 'echo';
 const REPLY = 'repo';
@@ -44,7 +42,7 @@ export default function RelayBench() {
   const pulled = useRef(0);
 
   useEffect(() => {
-    SecureStore.getItemAsync(ADDRESS_KEY).then((a) => a && setAddress(a));
+    SecureStore.getItemAsync(RELAY_ADDRESS_KEY).then((a) => a && setAddress(a));
     return () => client.current?.stop();
   }, []);
 
@@ -97,7 +95,7 @@ export default function RelayBench() {
   const connect = async () => {
     const url = relayUrl(address);
     if (!url) return add(t.relayBench.badAddress);
-    await SecureStore.setItemAsync(ADDRESS_KEY, address.trim());
+    await SecureStore.setItemAsync(RELAY_ADDRESS_KEY, address.trim());
     const id = await testIdentity();
     add(`Appareil d’essai : ${id.deviceId.slice(0, 8)}…`);
     client.current?.stop();
@@ -178,7 +176,6 @@ export default function RelayBench() {
     client.current?.pull({});
   };
 
-  if (!NETWORK_BENCHES) return null;
   const connected = state === 'connecté';
   return (
     <BenchScreen>

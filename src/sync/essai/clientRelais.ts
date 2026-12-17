@@ -1,7 +1,7 @@
 // Lot 7.0 (banc d'essai) : client du relais prototype.
-// SEUL fichier de l'app autorisé à ouvrir une connexion réseau (voir src/privacy.test.ts).
+// SEUL fichier de l'app qui ouvre une connexion réseau (voir src/sync/networkGuard.test.ts).
 // - n'accepte que l'adresse Tailscale du relais (nom en .ts.net, connexion chiffrée TLS) ;
-// - n'est utilisé que par l'app « Sillon (essai) » : l'APK de production n'a pas la permission Internet ;
+// - n'est utilisé que par les bancs d'essai « Relais » et « Tâche de fond » ;
 // - n'envoie que des enveloppes au contenu chiffré sur l'appareil (voir envelope.ts).
 import { seal, toBase64, type Envelope, type Head } from './envelope';
 import type { TestIdentity } from './sodiumCrypto';

@@ -1,5 +1,5 @@
 // Banc d'essai du lot 7.0 : appairage de deux appareils par QR code (étude, section 5.3).
-// Présent seulement dans « Sillon (essai) » : c'est le seul APK qui garde la permission caméra.
+// La caméra ne sert qu'à lire le QR code de l'autre appareil (aucune photo enregistrée).
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -15,7 +15,6 @@ import { errorText } from '@/backup/folder';
 import { BenchButton, BenchScreen, LogView, P } from '@/components/Bench';
 import { QrCode, qrInfo } from '@/components/QrCode';
 import { useLog } from '@/components/useLog';
-import { NETWORK_BENCHES } from '@/sync/essai/buildFlags';
 import { fromBase64, randomId, toBase64Url } from '@/sync/essai/envelope';
 import {
   acceptText,
@@ -45,8 +44,6 @@ export default function PairingBench() {
   const [scanning, setScanning] = useState(false);
   const scanStart = useRef(0);
   const scanned = useRef(false);
-
-  if (!NETWORK_BENCHES) return null;
 
   const describeQr = (label: string, text: string) => {
     const { size, version } = qrInfo(text);

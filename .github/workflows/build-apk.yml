@@ -45,10 +45,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Retirer Internet, la caméra et l'affichage par-dessus les autres apps, injecter le versionCode
+      - name: Retirer l'affichage par-dessus les autres apps, injecter le versionCode
         run: |
           VERSION_CODE=$((1 + GITHUB_RUN_NUMBER))
-          jq ".expo.android.blockedPermissions += [\"android.permission.INTERNET\", \"android.permission.CAMERA\", \"android.permission.SYSTEM_ALERT_WINDOW\"]
+          jq ".expo.android.blockedPermissions += [\"android.permission.SYSTEM_ALERT_WINDOW\"]
             | .expo.android.versionCode = $VERSION_CODE" app.json > app.json.tmp && mv app.json.tmp app.json
           echo "versionCode : $VERSION_CODE"
           jq ".expo.android.blockedPermissions" app.json
@@ -71,21 +71,21 @@ jobs:
             -PSILLON_STORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD" \
             -PSILLON_KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
 
-      - name: Vérifier que l'APK n'a pas la permission Internet
+      - name: Vérifier la liste exacte des permissions de l'APK
         run: |
+          # Lot 7 : Internet (synchronisation, limitée à src/sync/) et caméra (QR code d'appairage) sont
+          # autorisés ; toute autre permission absente de .github/permissions-production.txt fait échouer le build.
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
           APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
-          echo "Permissions de l'APK :"
-          "$AAPT" dump permissions "$APK"
-          if "$AAPT" dump permissions "$APK" | grep -q "android.permission.INTERNET"; then
-            echo "ERREUR : l'APK de production contient la permission Internet"; exit 1
+          PKG=$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          "$AAPT" dump permissions "$APK" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" | sed "s/^$PKG\./{package}./" | sort -u > found.txt
+          grep -v '^#' .github/permissions-production.txt | grep -v '^$' | sort -u > allowed.txt
+          echo "Permissions de l'APK :"; cat found.txt
+          EXTRA=$(comm -23 found.txt allowed.txt)
+          if [ -n "$EXTRA" ]; then
+            echo "ERREUR : permissions non autorisées dans l'APK de production :"; echo "$EXTRA"; exit 1
           fi
-          echo "OK : pas de permission Internet"
-          # Lot 7.0 : la caméra (QR code d'appairage) n'existe que dans « Sillon (essai) ».
-          if "$AAPT" dump permissions "$APK" | grep -q "android.permission.CAMERA"; then
-            echo "ERREUR : l'APK de production contient la permission caméra"; exit 1
-          fi
-          echo "OK : pas de permission caméra"
+          echo "OK : aucune permission hors de la liste autorisée"
 
       - name: Vérifier que la sauvegarde automatique d'Android est désactivée
         run: |

@@ -40,7 +40,6 @@ jobs:
           VERSION_CODE=$((1 + GITHUB_RUN_NUMBER))
           jq ".expo.android.package = \"com.bluesadamdev.sillon.dev\"
             | .expo.name = \"Sillon (dev)\"
-            | .expo.android.blockedPermissions += [\"android.permission.CAMERA\"]
             | .expo.android.versionCode = $VERSION_CODE" app.json > app.json.tmp && mv app.json.tmp app.json
           echo "versionCode : $VERSION_CODE"
 

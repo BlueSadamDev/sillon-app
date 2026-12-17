@@ -367,7 +367,7 @@ export const t = {
   },
   benches: {
     title: 'Sillon : bancs d’essai',
-    intro: 'Essais techniques des lots 0 et 7.0. Les notes utilisées sont fictives.',
+    intro: 'Essais techniques des lots 0 et 7. Les notes utilisées sont fictives.',
     pcloud: 'Dossier pCloud',
     crypto: 'Chiffrement',
     markdown: 'Rendu Markdown',
@@ -376,6 +376,7 @@ export const t = {
     sodium: 'Synchro : fonctions libsodium',
     relay: 'Synchro : relais (réseau)',
     pairing: 'Synchro : appairage par QR code',
+    background: 'Synchro : tâche de fond et batterie',
   },
   common: {
     running: 'Essai en cours…',
@@ -457,6 +458,18 @@ export const t = {
     keep: 'Les mots sont identiques : garder la clé reçue',
     cancel: 'Les mots diffèrent : annuler',
     restart: 'Recommencer',
+  },
+  backgroundBench: {
+    title: 'Banc d’essai : tâche de fond',
+    intro:
+      'Android réveille Sillon de temps en temps, même fermée : Sillon joint alors le relais, envoie un petit message chiffré (aucune note) et note l’heure et la durée. Il faut d’abord avoir connecté ce téléphone au relais (banc « Relais »). Laisse tourner une journée, puis regarde le résumé et la batterie dans les réglages Android.',
+    stateOn: 'Tâche de fond : inscrite.',
+    stateOff: 'Tâche de fond : arrêtée.',
+    start: 'Démarrer la tâche de fond',
+    stop: 'Arrêter la tâche de fond',
+    now: 'Faire un échange maintenant (pour vérifier)',
+    show: 'Afficher le résumé des réveils',
+    reset: 'Effacer le journal des réveils',
   },
   sodiumBench: {
     title: 'Banc d’essai : libsodium',

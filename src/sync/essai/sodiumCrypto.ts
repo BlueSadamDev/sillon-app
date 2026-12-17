@@ -15,6 +15,8 @@ import { fromBase64, toBase64, toBase64Url, type EnvelopeCrypto } from './envelo
 
 const SIGN_KEY = 'essai-synchro-cle-signature';
 const VAULT_KEY = 'essai-synchro-cle-coffre';
+/** Adresse du relais saisie dans le banc « Relais » (….ts.net:8443), gardée sur l'appareil seulement. */
+export const RELAY_ADDRESS_KEY = 'essai-synchro-adresse';
 
 export type TestIdentity = { deviceId: string; secretKey: Uint8Array; crypto: EnvelopeCrypto };
 
@@ -70,4 +72,9 @@ export async function loadVaultKey(): Promise<Uint8Array> {
 /** Remplace la clé de coffre d'essai par celle reçue d'un autre appareil (appairage). */
 export async function replaceVaultKey(key: Uint8Array): Promise<void> {
   await SecureStore.setItemAsync(VAULT_KEY, toBase64(key));
+}
+
+/** « Effacer toutes les données » : oublie les clés et l'adresse des bancs de synchronisation. */
+export async function forgetTestKeys(): Promise<void> {
+  for (const k of [SIGN_KEY, VAULT_KEY, RELAY_ADDRESS_KEY]) await SecureStore.deleteItemAsync(k);
 }

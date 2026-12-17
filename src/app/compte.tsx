@@ -18,6 +18,7 @@ import { openNotes } from '@/db/expoDb';
 import { shortDate } from '@/texts/dates';
 import { t } from '@/texts/fr';
 import { colors, font, radius, space, TOUCH, type } from '@/theme';
+import { forgetSyncBenches } from '@/sync/essai/backgroundBench';
 
 export default function AccountScreen() {
   const account = useAccount();
@@ -81,6 +82,7 @@ export default function AccountScreen() {
   async function wipe() {
     await (await openNotes()).wipe();
     await backup.forget();
+    await forgetSyncBenches();
     await account.forget();
   }
 
