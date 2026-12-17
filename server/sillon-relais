@@ -1,0 +1,20 @@
+#!/bin/sh
+# Commandes du relais Sillon sur le mini PC (installée dans /usr/local/bin par le guide) :
+#   sillon-relais code     nouveau code d'installation pour autoriser un appareil
+#   sillon-relais etat     appareils autorisés, messages rangés, taille de la base
+#   sillon-relais charge   test de charge (faux appareils, effacés à la fin)
+#   sillon-relais compacter  rend au disque la place des messages effacés (arrête le relais le temps de le faire)
+set -e
+cd /opt/sillon-relais
+case "$1" in
+  code | etat | charge) script="$1"; shift ;;
+  compacter)
+    sudo systemctl stop sillon-relais
+    sudo -u sillon-relais env RELAIS_DB=/var/lib/sillon-relais/relais.db \
+      /usr/bin/node --disable-warning=ExperimentalWarning scripts/compacter.ts || true
+    sudo systemctl start sillon-relais
+    exit 0 ;;
+  *) echo "Usage : sillon-relais code | etat | charge | compacter"; exit 1 ;;
+esac
+exec sudo -u sillon-relais env RELAIS_DB=/var/lib/sillon-relais/relais.db RELAIS_PORT=8787 \
+  /usr/bin/node --disable-warning=ExperimentalWarning "scripts/$script.ts" "$@"

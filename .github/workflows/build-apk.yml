@@ -45,10 +45,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Retirer Internet et l'affichage par-dessus les autres apps, injecter le versionCode
+      - name: Retirer Internet, la caméra et l'affichage par-dessus les autres apps, injecter le versionCode
         run: |
           VERSION_CODE=$((1 + GITHUB_RUN_NUMBER))
-          jq ".expo.android.blockedPermissions += [\"android.permission.INTERNET\", \"android.permission.SYSTEM_ALERT_WINDOW\"]
+          jq ".expo.android.blockedPermissions += [\"android.permission.INTERNET\", \"android.permission.CAMERA\", \"android.permission.SYSTEM_ALERT_WINDOW\"]
             | .expo.android.versionCode = $VERSION_CODE" app.json > app.json.tmp && mv app.json.tmp app.json
           echo "versionCode : $VERSION_CODE"
           jq ".expo.android.blockedPermissions" app.json
@@ -81,6 +81,11 @@ jobs:
             echo "ERREUR : l'APK de production contient la permission Internet"; exit 1
           fi
           echo "OK : pas de permission Internet"
+          # Lot 7.0 : la caméra (QR code d'appairage) n'existe que dans « Sillon (essai) ».
+          if "$AAPT" dump permissions "$APK" | grep -q "android.permission.CAMERA"; then
+            echo "ERREUR : l'APK de production contient la permission caméra"; exit 1
+          fi
+          echo "OK : pas de permission caméra"
 
       - name: Vérifier que la sauvegarde automatique d'Android est désactivée
         run: |
