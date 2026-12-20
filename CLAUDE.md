@@ -56,6 +56,7 @@
 - Modèles installés par **import manuel du fichier** (`expo-document-picker`), vérifiés (taille et empreinte SHA-256), copiés dans l'espace privé de l'app, supprimables. L'app ne télécharge jamais de modèle.
 - Les fichiers de modèle (`*.gguf`, `*.pte`, `*.bin`, `*.safetensors`, `*.onnx`…) ne vont **jamais** dans le dépôt (bloqués par `.gitignore`).
 - **L'app prépare, le modèle formule** : l'app choisit les notes concernées (au plus 3 à 5 extraits), compte les thèmes, repère les liens. Le modèle ne rédige qu'à partir de ce qu'on lui donne. Chaque insight cite ses notes sources ; un insight sans source est refusé.
+- **Exception encadrée (F12, lot 4.2, « Demander à l'IA » dans une note)** : pour un brainstorm, un avis ou une demande libre, le modèle peut répondre sans note source, à trois conditions : la réponse est marquée « Réponse de l'IA, non vérifiée », elle n'est jamais écrite dans une note sans validation, et le modèle ne reçoit que la note ou le passage choisi (plus au plus 3 à 5 extraits pour « Chercher », qui lui exige des sources).
 - Le modèle dit « je ne sais pas » quand ses extraits ne répondent pas. L'IA ne modifie jamais une note sans validation de l'utilisateur.
 - Embeddings calculés à l'enregistrement d'une note. Rédaction seulement quand l'utilisateur ouvre l'écran concerné ; le modèle est chargé à la demande puis libéré. Aucune génération lourde en arrière-plan.
 - Tous les réglages de l'IA (nombre d'extraits, seuils de proximité, règles du gardien) sont dans `src/ai/settings.ts`, jamais en dur.
