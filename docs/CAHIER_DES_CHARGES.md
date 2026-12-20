@@ -1,7 +1,8 @@
 # Cahier des charges – Sillon
 
 Nom de l'app : **Sillon** (application de notes personnelle avec IA locale).
-Version : 0.11 (17 décembre 2026). Changements par rapport à la 0.10 : fin du lot 7.0 (section 7 : essais sur appareils reportés au début du lot 7), permission caméra limitée à l'appairage du lot 7 et app « Sillon (essai) » (section 3).
+Version : 0.12 (20 décembre 2026). Changements par rapport à la 0.11 : demander à l'IA dans une note, pour chercher dans ses notes, brainstormer ou donner un avis (F12, lot 4.2 ; règle de l'IA et risque associés).
+Version 0.11 (17 décembre 2026). Changements par rapport à la 0.10 : fin du lot 7.0 (section 7 : essais sur appareils reportés au début du lot 7), permission caméra limitée à l'appairage du lot 7 et app « Sillon (essai) » (section 3).
 Version 0.10 (24 novembre 2026). Changements par rapport à la 0.9 : précisions du lot 3 (F4 et F5 : recherche par le sens, notes liées, seuil réglable, notes longues).
 Version 0.9 (24 novembre 2026). Changements par rapport à la 0.8 : synchronisation entre le téléphone et une tablette Android par un relais sur le mini PC via Tailscale (lots 7.0, 7 et 7.1), collaboration à plusieurs (lot 8), d'après `docs/ETUDE_SYNCHRONISATION.md` ; destination de sauvegarde au choix (lot 2.2) ; clé de secours unique pour le coffre et la sauvegarde (lot 7) ; sauvegarde automatique d'Android désactivée (section 6).
 Version 0.8 (24 novembre 2026). Changements par rapport à la 0.7 : accès au dossier pCloud déclaré perdu seulement après plusieurs essais espacés (F7), choix du lot 2.1 pour le partage simple (F10).
@@ -157,11 +158,26 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - Ponctuation et majuscules ajoutées par le modèle ; les commandes vocales (« à la ligne », « case à cocher ») sont hors périmètre au départ.
 - En attendant ce lot : la dictée du clavier Gboard (touche micro) fonctionne déjà dans tous les champs de Sillon. Elle passe par Google, sauf si la reconnaissance hors connexion du français est installée sur le téléphone.
 
+### F12 – Demander à l'IA dans une note (lot 4.2)
+- Bouton **« Demander à l'IA »** dans l'éditeur (menu « … » et barre d'outils). L'utilisateur choisit une demande proposée ou écrit la sienne dans un champ libre. Les demandes proposées ne sont que des **exemples**, la liste pourra s'allonger :
+  - **« Chercher »** : retrouver dans ses autres notes ce qui touche au sujet de la note (ou du passage sélectionné) ;
+  - **« Brainstormer »** : proposer des idées, des pistes, des angles à partir de la note ;
+  - **« Donner un avis »** : retour sur le texte ou sur l'idée (points forts, points faibles, ce qui manque) ;
+  - **« Autre demande »** : consigne libre (« reformule en plus court », « liste les risques »…).
+- **Ce que reçoit le modèle** : le passage sélectionné, ou sinon le début de la note, plus pour « Chercher » au plus 3 à 5 extraits d'autres notes choisis par l'app (même mécanique que les notes liées, F5). Rien d'autre du carnet.
+- **« Chercher » = dans ses notes, jamais sur Internet** : l'app n'a pas la permission Internet. La réponse cite les notes trouvées (liens `[[ ]]`) ; sans note source, elle est refusée, et le modèle répond « je ne sais pas » si les extraits ne répondent pas (règles de F5).
+- **« Brainstormer », « Donner un avis » et « Autre demande »** : le modèle parle avec ce qu'il sait, sans source à citer. La règle « un insight sans source est refusé » ne s'applique donc pas ici, à une condition : la réponse est affichée avec la mention **« Réponse de l'IA, non vérifiée »**. Un modèle de 1,2 milliard de paramètres connaît peu de choses : il aide à penser, il n'est pas une source de faits.
+- **Réponse en dehors de la note** : elle s'affiche dans un panneau sous la note, jamais dans le texte. Boutons : **« Insérer dans la note »** (à l'endroit du curseur, en citation `>` précédée de « IA : », pour la distinguer de ce qui est écrit par l'utilisateur), **« Copier »**, **« Refuser »**, **« Redemander »**. L'IA ne modifie jamais une note sans validation ; l'insertion peut être annulée.
+- **Rien n'est gardé** : la demande et la réponse ne sont ni enregistrées ni sauvegardées tant qu'elles ne sont pas insérées dans la note ; une fois insérées, elles font partie de la note (et donc de la sauvegarde). Pas d'historique de conversation : chaque demande est indépendante.
+- **Tâches courtes** : réponse limitée en longueur (réglable). Le modèle est chargé à la demande de l'utilisateur, puis libéré. Pas de génération en arrière-plan. Tous les réglages (longueur, nombre d'extraits, demandes proposées) sont dans `src/ai/settings.ts`.
+- Même modèle que le lot 4 : si le modèle de rédaction n'est pas importé, le bouton propose de l'importer.
+
 ## 5. Règles de l'IA
 
 - 100 % local : le modèle tourne sur le téléphone, importé à la main (fichier vérifié par taille et empreinte SHA-256), jamais téléchargé par l'app.
 - Contexte limité (environ 4 096 jetons, soit environ 3 000 mots) : le modèle reçoit au plus 3 à 5 extraits choisis par l'app.
 - Tâches courtes et cadrées uniquement. Pas de synthèse libre de tout le carnet.
+- **Exception encadrée (F12)** : dans « Demander à l'IA », l'utilisateur peut poser une demande libre (brainstorm, avis). Le modèle répond alors sans note source, mais la réponse est toujours marquée « non vérifiée », jamais écrite dans une note sans validation, et le modèle ne reçoit que la note ou le passage choisi (plus des extraits pour « Chercher »).
 - Embeddings calculés à l'enregistrement d'une note. Rédaction seulement quand l'utilisateur ouvre l'écran concerné ; le bilan de la semaine est généré à la première ouverture à partir du dimanche. Modèle chargé à la demande, puis libéré.
 - Au lot 4, vérifier que le modèle de rédaction et le modèle d'embeddings peuvent servir dans la même session de l'app : llama.rn 0.12.9 garde la taille des vecteurs du premier modèle chargé (défaut corrigé dans llama.rn 0.13).
 
@@ -188,6 +204,7 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - **Lot 3 – Recherche par le sens** : embeddings, notes liées, recherche par le sens.
 - **Lot 4 – Insights** : import du modèle, résumés et tags proposés, questions sur ses notes, bilan de la semaine, carte d'insight sur l'accueil.
 - **Lot 4.1 – Remise en forme** (F8) : « Corriger les fautes », puis « Mettre en forme », avec comparaison avant / après, annulation et gardien.
+- **Lot 4.2 – Demander à l'IA dans une note** (F12) : bouton dans l'éditeur, demandes proposées (chercher, brainstormer, donner un avis) et demande libre, panneau de réponse avec « Insérer dans la note », mention « non vérifiée ».
 - **Lot 5 – Actions** (F9) :
   - 5a : actions explicites et tableau d'actions par page, sans IA ;
   - 5b : actions implicites proposées par l'IA, validées une par une ;
@@ -211,6 +228,7 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - **Perte du téléphone sans sauvegarde récente** = perte des notes depuis la dernière sauvegarde.
 - **Qualité des insights** avec un modèle de 1,2 milliard de paramètres : fragile sur la synthèse de textes libres. À mesurer au lot 4 sur notes fictives.
 - **Remise en forme (F8)** : un modèle de 1,2 milliard de paramètres peut retirer ou modifier du contenu. Le gardien et la comparaison avant / après sont obligatoires ; mesurer au lot 4.1 sur notes fictives le taux de propositions refusées par le gardien.
+- **Demander à l'IA (F12)** : sans source, un brainstorm ou un avis du petit modèle peut être banal, faux ou sûr de lui à tort. Parades : mention « non vérifiée », insertion seulement après validation, demandes courtes. À mesurer au lot 4.2 sur notes fictives ; si la qualité est trop faible, restreindre aux demandes cadrées (« Chercher », « Donner un avis » sur le texte). Pas de recherche sur Internet : elle demanderait la permission Internet, interdite avant le lot 7.
 - **Actions implicites (F9, 5b)** : risque d'actions inventées ou en double. Parades : phrase d'origine obligatoire, validation une par une, filtre des doublons. Pour une page avec beaucoup de sous-notes, le traitement note par note est plus lent : à mesurer.
 - **Dates écrites en français** (F9, 5a) : « vendredi » ou « fin du mois » demandent des règles claires (vendredi = le prochain à venir). Les règles retenues seront écrites dans le cahier au lot 5a.
 - **Partage simple (F10)** : un PDF ou un fichier partagé sort du contrôle de Sillon (copie en clair chez le destinataire et dans l'app utilisée). Le menu de partage le rappelle en une phrase.
