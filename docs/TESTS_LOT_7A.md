@@ -1,5 +1,8 @@
 # Tests de l'étape 7a (vraie Sillon, téléphone S21 et tablette)
 
+> **20 décembre 2026 :** tests mis de côté jusqu'à l'achat de la tablette (janvier 2027).
+> APK construit (run GitHub 50159802002), pas encore testé.
+
 Étape 7a du lot 7 : les essais reportés du lot 7.0 se font maintenant **dans la vraie Sillon** (APK de
 production). Rien ne change pour les notes : les bancs n'utilisent que des contenus fictifs ou des
 octets au hasard, chiffrés sur l'appareil. **Si un test échoue, on s'arrête là** et on en parle.
