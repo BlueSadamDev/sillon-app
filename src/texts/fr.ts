@@ -372,6 +372,7 @@ export const t = {
     crypto: 'Chiffrement',
     markdown: 'Rendu Markdown',
     embeddings: 'Embeddings',
+    writer: 'Modèle de rédaction (lot 4)',
     yjs: 'Synchro : Yjs et éditeur',
     sodium: 'Synchro : fonctions libsodium',
     relay: 'Synchro : relais (réseau)',
@@ -464,6 +465,16 @@ export const t = {
     presence: 'Fonctions présentes',
     correctness: 'Résultats exacts et refus attendus',
     speed: 'Mesurer la vitesse',
+  },
+  writerBench: {
+    title: 'Banc d’essai : rédaction',
+    intro:
+      'Importe le fichier LFM2.5 (.gguf), puis lance la mesure : 5 petites tâches sur des notes fictives (résumé, tags, deux questions, pistes de la semaine). Aucune vraie note n’est lue. Garde Sillon à l’écran pendant la mesure.',
+    import: 'Importer le modèle de rédaction (.gguf)',
+    none: 'Aucun modèle LFM2.5 importé pour l’instant.',
+    run: (name: string) => `Mesurer : ${name}`,
+    coexist: 'Vérifier la cohabitation avec la recherche par le sens',
+    remove: 'Supprimer ce modèle',
   },
   embeddings: {
     title: 'Banc d’essai : embeddings',

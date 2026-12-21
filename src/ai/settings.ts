@@ -149,3 +149,30 @@ export const SEMANTIC_SEARCH = {
   /** Pause de frappe avant de calculer le vecteur de la recherche (ms). */
   typingPauseMs: 500,
 } as const;
+
+// ——— Lot 4 : modèle de rédaction (insights) ———
+
+/**
+ * Modèle de rédaction : LFM2.5 1.2B Instruct, quantification Q4_K_M (validé sur le S21 dans Aube).
+ * Étape 1 du lot 4 : l'empreinte SHA-256 n'est pas encore connue ; le banc d'essai l'affiche au
+ * premier import, puis elle sera fixée ici (seul ce fichier sera alors accepté).
+ */
+export const WRITER_MODEL = {
+  label: 'LFM2.5 1.2B Instruct',
+  /** Morceau du nom de fichier qui reconnaît le modèle dans le banc d'essai (en minuscules). */
+  match: 'lfm2',
+  sha256: null as string | null,
+} as const;
+
+/** Paramètres du moteur llama.rn pour la rédaction. */
+export const WRITER_ENGINE = {
+  /** Contexte (consigne + extraits + réponse), en jetons : environ 3 000 mots. */
+  contextTokens: 4096,
+  batchTokens: 512,
+  threads: 4,
+  gpuLayers: 0,
+  /** Peu de fantaisie : le modèle doit s'en tenir aux extraits. */
+  temperature: 0.2,
+  /** Longueur maximale d'une réponse, en jetons. */
+  maxAnswerTokens: 200,
+} as const;
