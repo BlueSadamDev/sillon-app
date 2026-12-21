@@ -40,3 +40,13 @@ importé est reconnu tout seul (vérification de son empreinte une fois, quelque
 - [ ] **10. Tags.** Les tags acceptés sont d'un seul mot.
 - [ ] **11. Répéter.** Relancer deux fois la mesure : les réponses changent peu ; noter si une tâche
   passe parfois en « NON ».
+
+### Étape 2, deuxième mesure (21 décembre au soir)
+
+Première mesure de l'étape 2 : 3 acceptées sur 4. Le résumé (à la première personne) et les tags sont
+bons ; la question qui a une réponse a reçu « Je ne sais pas » à tort. Le banc compare donc maintenant
+**trois formulations de la consigne** sur 9 questions (6 avec réponse, 3 sans).
+
+- [ ] **12. Mesure.** Relancer « Mesurer le modèle de rédaction » (environ une minute). Attendu : trois
+  lignes « Consigne A / B / C : x/6 bonnes réponses, y/3 bons refus », avec le détail des erreurs.
+  Capture de tout le journal (faire défiler). Je garderai la meilleure formulation.

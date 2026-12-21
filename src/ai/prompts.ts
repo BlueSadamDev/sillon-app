@@ -47,18 +47,47 @@ export function tagsMessages(n: Excerpt): ChatMessage[] {
   ];
 }
 
-export function questionMessages(question: string, excerpts: Excerpt[]): ChatMessage[] {
+export type QuestionPrompt = 'A' | 'B' | 'C';
+export const QUESTION_PROMPTS: QuestionPrompt[] = ['A', 'B', 'C'];
+
+const UNKNOWN_RULE = 'Si aucun extrait ne contient la réponse, réponds exactement : « Je ne sais pas. »';
+
+/** Exemples donnés au modèle dans la variante C (autres sujets que les notes de l'utilisateur). */
+const EXAMPLE_EXCERPTS = '[1] Courses\nAcheter du pain et du lait.\n\n[2] Rendez-vous\nDentiste le mardi 14 à 9 h.\n\n[3] Idée\nRepeindre la cuisine en vert.';
+
+/**
+ * Consigne d'une question. Trois formulations sont comparées par le banc d'essai (lot 4) :
+ *  A : extraits, puis question, puis règles ;
+ *  B : règle « Je ne sais pas » dans la consigne générale, question avant les extraits, formulation positive ;
+ *  C : comme B, avec deux exemples (une réponse, un « Je ne sais pas »).
+ */
+export function questionMessages(question: string, excerpts: Excerpt[], variant: QuestionPrompt = INSIGHTS.questionPrompt): ChatMessage[] {
   const used = excerpts.slice(0, INSIGHTS.maxExcerpts);
-  return [
-    { role: 'system', content: SYSTEM },
-    {
-      role: 'user',
-      content:
-        `Extraits :\n\n${numberedExcerpts(used)}\n\nQuestion : ${question.trim()}\n\n` +
-        'Réponds en une ou deux phrases, uniquement avec les extraits, et cite chaque extrait utilisé entre crochets, ' +
-        'par exemple [1]. Si les extraits ne permettent pas de répondre, réponds exactement : « Je ne sais pas. »',
-    },
-  ];
+  const q = question.trim();
+  if (variant === 'A') {
+    return [
+      { role: 'system', content: SYSTEM },
+      {
+        role: 'user',
+        content:
+          `Extraits :\n\n${numberedExcerpts(used)}\n\nQuestion : ${q}\n\n` +
+          'Réponds en une ou deux phrases, uniquement avec les extraits, et cite chaque extrait utilisé entre crochets, ' +
+          `par exemple [1]. ${UNKNOWN_RULE}`,
+      },
+    ];
+  }
+  const system = `${SYSTEM} Cherche d'abord la réponse dans les extraits et cite l'extrait utilisé entre crochets, par exemple [1]. ${UNKNOWN_RULE}`;
+  const ask = (qq: string, ex: string) => `Question : ${qq}\n\nExtraits :\n\n${ex}`;
+  const examples: ChatMessage[] =
+    variant === 'C'
+      ? [
+          { role: 'user', content: ask('Quand est le rendez-vous chez le dentiste ?', EXAMPLE_EXCERPTS) },
+          { role: 'assistant', content: 'Le mardi 14 à 9 h [2].' },
+          { role: 'user', content: ask('Quel est le mot de passe du Wi-Fi ?', EXAMPLE_EXCERPTS) },
+          { role: 'assistant', content: 'Je ne sais pas.' },
+        ]
+      : [];
+  return [{ role: 'system', content: system }, ...examples, { role: 'user', content: ask(q, numberedExcerpts(used)) }];
 }
 
 /** Rappel ajouté lors d'une nouvelle tentative, quand le gardien a refusé la première réponse. */

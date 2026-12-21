@@ -8,7 +8,8 @@ import { installedModel } from '@/ai/embeddingModel';
 import { EMBEDDING_MODEL, WRITER_ENGINE } from '@/ai/settings';
 import { cosine } from '@/ai/similarity';
 import { generate, loadWriter, releaseWriter, type LoadedWriter } from '@/ai/writer';
-import { benchTasks } from '@/ai/writerBench';
+import { QUESTION_PROMPTS } from '@/ai/prompts';
+import { benchTasks, evaluateQuestion, questionCases, questionMessagesFor } from '@/ai/writerBench';
 import { adoptExistingWriter, deleteWriterModel, importWriterModel, installedWriter, type InstalledWriter } from '@/ai/writerModel';
 import { errorText } from '@/backup/folder';
 import { BenchButton, BenchScreen, LogView, P } from '@/components/Bench';
@@ -67,8 +68,27 @@ export default function WriterBench() {
         add(`  ${g.ms} ms ; lecture ${g.promptTokens} jetons à ${g.promptPerSecond.toFixed(0)}/s ; rédaction ${g.answerTokens} jetons à ${g.tokensPerSecond.toFixed(1)}/s`);
         add(`  « ${g.text.replace(/\n/g, ' / ')} »`);
       }
+      // Questions : trois formulations de la consigne, comparées sur les mêmes cas.
+      const cases = questionCases();
+      const withAnswer = cases.filter((c) => c.answerIndex !== null).length;
+      for (const variant of QUESTION_PROMPTS) {
+        let good = 0;
+        let refusedOk = 0;
+        const problems: string[] = [];
+        for (const c of cases) {
+          await pause();
+          const g = await generate(w, questionMessagesFor(c, variant));
+          speeds.push(g.tokensPerSecond);
+          const v = evaluateQuestion(c, g.text);
+          if (v.ok && c.answerIndex === null) refusedOk++;
+          else if (v.ok) good++;
+          else problems.push(`${c.question.text} → ${v.detail} : « ${g.text.replace(/\n/g, ' / ').slice(0, 90)} »`);
+        }
+        add(`Consigne ${variant} : ${good}/${withAnswer} bonnes réponses, ${refusedOk}/${cases.length - withAnswer} bons refus`);
+        for (const p of problems) add(`  ${p}`);
+      }
       const sorted = [...speeds].sort((a, b) => a - b);
-      add(`Bilan : ${ok} acceptées par le gardien sur ${speeds.length} ; rédaction médiane ${sorted[Math.floor(sorted.length / 2)].toFixed(1)} jetons/s`);
+      add(`Fin : rédaction médiane ${sorted[Math.floor(sorted.length / 2)].toFixed(1)} jetons/s (résumé et tags acceptés : ${ok}/2)`);
     } finally {
       await releaseWriter(w);
       add('  modèle libéré');

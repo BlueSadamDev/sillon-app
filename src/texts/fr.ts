@@ -469,7 +469,7 @@ export const t = {
   writerBench: {
     title: 'Banc d’essai : rédaction',
     intro:
-      'Importe le fichier du modèle (.gguf), puis lance la mesure : 4 petites tâches sur des notes fictives (résumé, tags, deux questions), avec les vraies consignes et le gardien de Sillon. Aucune vraie note n’est lue. Garde Sillon à l’écran pendant la mesure.',
+      'Importe le fichier du modèle (.gguf), puis lance la mesure : des tâches sur des notes fictives (un résumé, des tags, puis 9 questions posées avec 3 formulations de la consigne), avec le gardien de Sillon. La mesure dure environ une minute. Aucune vraie note n’est lue. Garde Sillon à l’écran pendant la mesure.',
     import: 'Importer le modèle de rédaction (.gguf)',
     none: 'Aucun modèle de rédaction importé pour l’instant.',
     run: (size: string) => `Mesurer le modèle de rédaction (${size})`,
