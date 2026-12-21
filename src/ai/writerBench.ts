@@ -3,7 +3,8 @@
 import { FIXTURE_NOTES, type FixtureNote } from './__fixtures__/notes-fr';
 import { FIXTURE_QUESTIONS, type FixtureQuestion } from './__fixtures__/questions-fr';
 import { checkAnswer, checkSummary, checkTags, type Checked } from './guard';
-import { questionMessages, summaryMessages, tagsMessages, type QuestionPrompt } from './prompts';
+import { questionMessages, summaryMessages, tagsMessages } from './prompts';
+import type { Quote } from './insights';
 import type { ChatMessage } from './writer';
 
 export type BenchTask = {
@@ -60,8 +61,8 @@ export function questionCases(): QuestionCase[] {
   });
 }
 
-export function questionMessagesFor(c: QuestionCase, variant: QuestionPrompt): ChatMessage[] {
-  return questionMessages(c.question.text, c.excerpts, variant);
+export function questionMessagesFor(c: QuestionCase): ChatMessage[] {
+  return questionMessages(c.question.text, c.excerpts);
 }
 
 /** Verdict sur une réponse : bonne réponse (note citée + mot attendu), bon refus, ou erreur. */
@@ -76,4 +77,19 @@ export function evaluateQuestion(c: QuestionCase, answer: string): { ok: boolean
   const word = !c.question.expects || r.value.text.toLowerCase().includes(c.question.expects);
   if (cited && word) return { ok: true, detail: 'bonne réponse, bonne source' };
   return { ok: false, detail: !cited ? `mauvaise source (${r.value.sources.join(', ')} au lieu de ${c.answerIndex})` : 'réponse fausse' };
+}
+
+/** Verdict sur la recherche extrait par extrait : bonne phrase de la bonne note, ou bon refus. */
+export function evaluateQuotes(c: QuestionCase, quotes: Quote[]): { ok: boolean; wrongLeads: number; detail: string } {
+  const own = c.question.noteId;
+  const wrongLeads = quotes.filter((q) => q.noteId !== own).length;
+  if (own === null) {
+    return quotes.length === 0
+      ? { ok: true, wrongLeads: 0, detail: 'refus correct' }
+      : { ok: false, wrongLeads, detail: `a trouvé une phrase : « ${quotes[0].quote.slice(0, 70)} »` };
+  }
+  const mine = quotes.find((q) => q.noteId === own);
+  if (!mine) return { ok: false, wrongLeads, detail: quotes.length ? 'phrase d’une autre note' : 'n’a rien trouvé' };
+  const word = !c.question.expects || mine.quote.toLowerCase().includes(c.question.expects);
+  return { ok: word, wrongLeads, detail: word ? 'bonne phrase, bonne note' : `phrase sans « ${c.question.expects} » : « ${mine.quote.slice(0, 70)} »` };
 }

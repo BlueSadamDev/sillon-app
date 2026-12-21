@@ -201,6 +201,6 @@ export const INSIGHTS = {
   answerMaxChars: 450,
   /** Nouvelles tentatives quand le gardien refuse la réponse du modèle. */
   retries: 1,
-  /** Formulation de la consigne « question » (A, B ou C : voir prompts.ts), choisie d'après le banc d'essai. */
-  questionPrompt: 'A' as 'A' | 'B' | 'C',
+  /** Phrase recopiée d'un extrait (réponse à une question) : longueur minimale en caractères. */
+  quoteMinChars: 8,
 } as const;

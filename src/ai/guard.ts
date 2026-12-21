@@ -6,7 +6,7 @@ import { INSIGHTS } from './settings';
 
 const UNKNOWN = /je ne sais pas/i;
 
-export type Refusal = 'empty' | 'too-short' | 'too-long' | 'no-source' | 'bad-source' | 'no-tag';
+export type Refusal = 'empty' | 'too-short' | 'too-long' | 'no-source' | 'bad-source' | 'no-tag' | 'no-answer' | 'bad-quote';
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; reason: Refusal };
 
@@ -98,4 +98,31 @@ export function checkAnswer(raw: string, excerptCount: number): Checked<Answer> 
   if (shown.length > INSIGHTS.answerMaxChars) return { ok: false, reason: 'too-long' };
   if (shown === '') return { ok: false, reason: 'empty' };
   return { ok: true, value: { kind: 'answer', text: shown, sources } };
+}
+
+/** Texte comparé sans tenir compte des majuscules, des apostrophes, des espaces ni de la ponctuation autour. */
+function normalizeForQuote(text: string): string {
+  return text
+    .toLocaleLowerCase('fr')
+    .replace(/[’‘`]/g, "'")
+    .replace(/[«»"“”]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Réponse « extraite » : le modèle doit recopier une phrase de l'extrait, ou écrire « Non ». Une phrase
+ * qui ne figure pas mot pour mot dans la note est refusée (invention) : l'app sait ainsi de quelle
+ * note vient la réponse, sans croire le modèle sur parole.
+ */
+export function checkQuote(raw: string, noteText: string): Checked<string> {
+  const text = raw.replace(/^[«"“\s]+|[»"”\s]+$/g, '').trim();
+  if (text === '') return { ok: false, reason: 'empty' };
+  if (/^non\b[\s.!]*$/i.test(text) || (saysUnknown(text) && text.length < 40)) return { ok: false, reason: 'no-answer' };
+  const needle = normalizeForQuote(text.replace(/^\[\d+\]\s*/, '')).replace(/^[.\s]+|[\s]+$/g, '');
+  if (needle.length < INSIGHTS.quoteMinChars) return { ok: false, reason: 'bad-quote' };
+  const hay = normalizeForQuote(noteText);
+  const bare = needle.replace(/[.!?…]+$/, '');
+  if (!hay.includes(bare)) return { ok: false, reason: 'bad-quote' };
+  return { ok: true, value: text.replace(/^\[\d+\]\s*/, '') };
 }

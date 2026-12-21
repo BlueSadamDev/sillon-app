@@ -41,12 +41,21 @@ importé est reconnu tout seul (vérification de son empreinte une fois, quelque
 - [ ] **11. Répéter.** Relancer deux fois la mesure : les réponses changent peu ; noter si une tâche
   passe parfois en « NON ».
 
-### Étape 2, deuxième mesure (21 décembre au soir)
+### Étape 2, deuxième mesure (21 décembre au soir) : fait
 
-Première mesure de l'étape 2 : 3 acceptées sur 4. Le résumé (à la première personne) et les tags sont
-bons ; la question qui a une réponse a reçu « Je ne sais pas » à tort. Le banc compare donc maintenant
-**trois formulations de la consigne** sur 9 questions (6 avec réponse, 3 sans).
+Résultat : consigne A 2/6 bonnes réponses et 3/3 bons refus ; B 0/6 et 3/3 ; C 1/6 et 2/3. Les
+réponses sont souvent justes mais **sans citation** (« Le prototype est en retard de deux semaines. »),
+ou citent la mauvaise note : le modèle de 1,2 milliard de paramètres ne sait pas citer ses sources de
+façon fiable. Il est en revanche rapide et juste pour recopier une phrase.
 
-- [ ] **12. Mesure.** Relancer « Mesurer le modèle de rédaction » (environ une minute). Attendu : trois
-  lignes « Consigne A / B / C : x/6 bonnes réponses, y/3 bons refus », avec le détail des erreurs.
-  Capture de tout le journal (faire défiler). Je garderai la meilleure formulation.
+### Étape 2, troisième mesure : « un extrait à la fois »
+
+Nouvelle méthode (consigne D) : Sillon interroge le modèle **note par note**. Pour chaque note, le
+modèle recopie la phrase qui répond ou écrit « Non », et **l'app vérifie que la phrase figure bien dans
+la note**. La source est ainsi connue par construction, sans que le modèle ait à la citer, et une
+phrase inventée est refusée. La réponse montrée sera la phrase trouvée, avec un lien vers sa note.
+
+- [ ] **13. Mesure.** Relancer « Mesurer le modèle de rédaction » (une à deux minutes). Attendu : une
+  ligne « Consigne A… » (référence) et une ligne « Consigne D (un extrait à la fois) : x/6 bonnes
+  réponses, y/3 bons refus, z fausses pistes ; N s par question », avec le détail des erreurs.
+  Capture de tout le journal (faire défiler).

@@ -1,7 +1,7 @@
 // Gardien, consignes, moteur et tâches d'insight, avec un modèle simulé et des notes fictives.
 import { FIXTURE_NOTES } from './__fixtures__/notes-fr';
-import { checkAnswer, checkSummary, checkTags, citedSources, withoutCitations } from './guard';
-import { answerQuestion, proposeTags, summarizeNote } from './insights';
+import { checkAnswer, checkQuote, checkSummary, checkTags, citedSources, withoutCitations } from './guard';
+import { answerQuestion, findQuotes, proposeTags, summarizeNote } from './insights';
 import { numberedExcerpts, questionMessages, summaryMessages } from './prompts';
 import { INSIGHTS, WRITER_MODEL } from './settings';
 import { fakeBackend } from './testing/fakeWriter';
@@ -64,6 +64,65 @@ describe('gardien : résumé et tags', () => {
     const res = checkTags('a1, b2, c3, d4, e5', []);
     expect(res.ok && res.value.length).toBe(INSIGHTS.maxTags);
     expect(checkTags("plan d'entraînement, deux mots", []).ok).toBe(false);
+  });
+});
+
+describe('gardien : phrase recopiée d’une note', () => {
+  const NOTE = "Plan d'entraînement\nObjectif : boucler 21 km en avril. Trois sorties par semaine.";
+  it('accepte une phrase qui figure dans la note, même avec d’autres majuscules ou guillemets', () => {
+    expect(checkQuote('Objectif : boucler 21 km en avril.', NOTE)).toEqual({ ok: true, value: 'Objectif : boucler 21 km en avril.' });
+    expect(checkQuote('« objectif : boucler 21 km en avril »', NOTE).ok).toBe(true);
+    expect(checkQuote('Trois sorties par semaine.', NOTE).ok).toBe(true);
+  });
+  it('accepte l’apostrophe droite ou courbe', () => {
+    expect(checkQuote('Plan d’entraînement', NOTE).ok).toBe(true);
+  });
+  it('refuse une phrase inventée ou arrangée', () => {
+    expect(checkQuote('Il faut courir 42 km en mai.', NOTE)).toEqual({ ok: false, reason: 'bad-quote' });
+    expect(checkQuote('Boucler 21 km en avril, objectif', NOTE).ok).toBe(false);
+  });
+  it('comprend « Non » et « Je ne sais pas » comme une absence de réponse', () => {
+    expect(checkQuote('Non', NOTE)).toEqual({ ok: false, reason: 'no-answer' });
+    expect(checkQuote('Non.', NOTE)).toEqual({ ok: false, reason: 'no-answer' });
+    expect(checkQuote('Je ne sais pas.', NOTE)).toEqual({ ok: false, reason: 'no-answer' });
+    expect(checkQuote('  ', NOTE)).toEqual({ ok: false, reason: 'empty' });
+  });
+  it('refuse une phrase trop courte', () => {
+    expect(checkQuote('km', NOTE)).toEqual({ ok: false, reason: 'bad-quote' });
+  });
+});
+
+describe('recherche de la réponse extrait par extrait', () => {
+  const excerpts = [
+    { id: 'a', title: 'Jardin', body: 'Semer les tomates fin mars. Repiquer en mai.' },
+    { id: 'b', title: 'Budget', body: 'Loyer : 1 050 euros.' },
+  ];
+  const run = async (replies: string[], stopAfter?: number) => {
+    const fake = fakeBackend(replies);
+    const engine = createWriterEngine('modele', fake.backend, 1_000_000);
+    try {
+      return { quotes: await findQuotes(engine, 'Quand repiquer ?', excerpts, stopAfter), asked: fake.asked };
+    } finally {
+      await engine.release();
+    }
+  };
+
+  it('rend la phrase et la note d’où elle vient', async () => {
+    const { quotes } = await run(['Repiquer en mai.', 'Non']);
+    expect(quotes).toEqual([{ noteId: 'a', quote: 'Repiquer en mai.' }]);
+  });
+  it('rend rien quand aucun extrait ne répond', async () => {
+    expect((await run(['Non', 'Non'])).quotes).toEqual([]);
+  });
+  it('refuse une phrase inventée, puis recommence une fois', async () => {
+    const { quotes, asked } = await run(['Repiquer en juin.', 'Repiquer en mai.', 'Non']);
+    expect(quotes).toEqual([{ noteId: 'a', quote: 'Repiquer en mai.' }]);
+    expect(asked).toHaveLength(3);
+  });
+  it('s’arrête quand assez de phrases sont trouvées', async () => {
+    const { quotes, asked } = await run(['Repiquer en mai.', 'Loyer : 1 050 euros.'], 1);
+    expect(quotes).toHaveLength(1);
+    expect(asked).toHaveLength(1);
   });
 });
 

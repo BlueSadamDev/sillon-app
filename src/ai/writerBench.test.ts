@@ -1,7 +1,6 @@
 // Vérifications du banc de rédaction (réponses imaginées, aucun modèle).
 import { FIXTURE_QUESTIONS } from './__fixtures__/questions-fr';
-import { QUESTION_PROMPTS } from './prompts';
-import { benchTasks, evaluateQuestion, questionCases, questionMessagesFor } from './writerBench';
+import { benchTasks, evaluateQuestion, evaluateQuotes, questionCases, questionMessagesFor } from './writerBench';
 
 const byLabel = (start: string) => benchTasks().find((t) => t.label.startsWith(start))!;
 
@@ -43,17 +42,26 @@ describe('banc de rédaction (lot 4)', () => {
     expect(evaluateQuestion(none, 'C’est 1234 [1].').ok).toBe(false);
   });
 
-  it('les trois formulations de la consigne demandent « Je ne sais pas » et numérotent les extraits', () => {
+  it('la consigne A demande « Je ne sais pas » et numérote les extraits', () => {
     const c = questionCases()[0];
-    for (const v of QUESTION_PROMPTS) {
-      const all = questionMessagesFor(c, v)
-        .map((m) => m.content)
-        .join('\n');
-      expect(all).toContain('Je ne sais pas');
-      expect(all).toContain('[3] ');
-      expect(all).toContain(c.question.text);
-    }
-    expect(questionMessagesFor(c, 'C').length).toBe(6);
-    expect(questionMessagesFor(c, 'A').length).toBe(2);
+    const all = questionMessagesFor(c)
+      .map((m) => m.content)
+      .join('\n');
+    expect(all).toContain('Je ne sais pas');
+    expect(all).toContain('[3] ');
+    expect(all).toContain(c.question.text);
+  });
+
+  it('juge la recherche extrait par extrait', () => {
+    const cases = questionCases();
+    const withAnswer = cases[0];
+    const own = withAnswer.question.noteId!;
+    expect(evaluateQuotes(withAnswer, [{ noteId: own, quote: 'Objectif : boucler 21 km en avril.' }])).toMatchObject({ ok: true, wrongLeads: 0 });
+    expect(evaluateQuotes(withAnswer, [{ noteId: own, quote: 'Trois sorties par semaine.' }]).ok).toBe(false);
+    expect(evaluateQuotes(withAnswer, [{ noteId: 'autre', quote: '21 km' }])).toMatchObject({ ok: false, wrongLeads: 1 });
+    expect(evaluateQuotes(withAnswer, []).ok).toBe(false);
+    const none = cases.find((c) => c.answerIndex === null)!;
+    expect(evaluateQuotes(none, []).ok).toBe(true);
+    expect(evaluateQuotes(none, [{ noteId: 'autre', quote: 'Une phrase quelconque.' }])).toMatchObject({ ok: false, wrongLeads: 1 });
   });
 });

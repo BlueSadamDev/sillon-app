@@ -8,8 +8,8 @@ import { installedModel } from '@/ai/embeddingModel';
 import { EMBEDDING_MODEL, WRITER_ENGINE } from '@/ai/settings';
 import { cosine } from '@/ai/similarity';
 import { generate, loadWriter, releaseWriter, type LoadedWriter } from '@/ai/writer';
-import { QUESTION_PROMPTS } from '@/ai/prompts';
-import { benchTasks, evaluateQuestion, questionCases, questionMessagesFor } from '@/ai/writerBench';
+import { findQuotes } from '@/ai/insights';
+import { benchTasks, evaluateQuestion, evaluateQuotes, questionCases, questionMessagesFor } from '@/ai/writerBench';
 import { adoptExistingWriter, deleteWriterModel, importWriterModel, installedWriter, type InstalledWriter } from '@/ai/writerModel';
 import { errorText } from '@/backup/folder';
 import { BenchButton, BenchScreen, LogView, P } from '@/components/Bench';
@@ -68,23 +68,51 @@ export default function WriterBench() {
         add(`  ${g.ms} ms ; lecture ${g.promptTokens} jetons à ${g.promptPerSecond.toFixed(0)}/s ; rédaction ${g.answerTokens} jetons à ${g.tokensPerSecond.toFixed(1)}/s`);
         add(`  « ${g.text.replace(/\n/g, ' / ')} »`);
       }
-      // Questions : trois formulations de la consigne, comparées sur les mêmes cas.
       const cases = questionCases();
       const withAnswer = cases.filter((c) => c.answerIndex !== null).length;
-      for (const variant of QUESTION_PROMPTS) {
+      const noAnswer = cases.length - withAnswer;
+
+      // Consigne A (référence) : une seule demande sur les trois extraits, avec des citations [1], [2]…
+      {
         let good = 0;
         let refusedOk = 0;
-        const problems: string[] = [];
         for (const c of cases) {
           await pause();
-          const g = await generate(w, questionMessagesFor(c, variant));
+          const g = await generate(w, questionMessagesFor(c));
           speeds.push(g.tokensPerSecond);
           const v = evaluateQuestion(c, g.text);
           if (v.ok && c.answerIndex === null) refusedOk++;
           else if (v.ok) good++;
-          else problems.push(`${c.question.text} → ${v.detail} : « ${g.text.replace(/\n/g, ' / ').slice(0, 90)} »`);
         }
-        add(`Consigne ${variant} : ${good}/${withAnswer} bonnes réponses, ${refusedOk}/${cases.length - withAnswer} bons refus`);
+        add(`Consigne A (les trois extraits d’un coup) : ${good}/${withAnswer} bonnes réponses, ${refusedOk}/${noAnswer} bons refus`);
+      }
+
+      // Consigne D : un extrait à la fois, le modèle recopie la phrase qui répond, l'app la vérifie.
+      {
+        const writer = {
+          write: async (messages: Parameters<typeof generate>[1]) => {
+            await pause();
+            const g = await generate(w!, messages);
+            speeds.push(g.tokensPerSecond);
+            return g.text;
+          },
+        };
+        let good = 0;
+        let refusedOk = 0;
+        let leads = 0;
+        const t0 = Date.now();
+        const problems: string[] = [];
+        for (const c of cases) {
+          const excerpts = c.excerpts.map((n) => ({ id: n.id, title: n.title, body: n.body }));
+          const v = evaluateQuotes(c, await findQuotes(writer, c.question.text, excerpts));
+          leads += v.wrongLeads;
+          if (v.ok && c.answerIndex === null) refusedOk++;
+          else if (v.ok) good++;
+          else problems.push(`${c.question.text} → ${v.detail}`);
+        }
+        add(
+          `Consigne D (un extrait à la fois) : ${good}/${withAnswer} bonnes réponses, ${refusedOk}/${noAnswer} bons refus, ${leads} fausses pistes ; ${((Date.now() - t0) / cases.length / 1000).toFixed(1)} s par question`,
+        );
         for (const p of problems) add(`  ${p}`);
       }
       const sorted = [...speeds].sort((a, b) => a - b);
