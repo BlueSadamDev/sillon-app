@@ -110,19 +110,26 @@ function normalizeForQuote(text: string): string {
     .trim();
 }
 
+/** Découpe une note en phrases (fin de phrase ou saut de ligne). */
+function sentencesOf(text: string): string[] {
+  return text.split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter((x) => x !== '');
+}
+
 /**
  * Réponse « extraite » : le modèle doit recopier une phrase de l'extrait, ou écrire « Non ». Une phrase
  * qui ne figure pas mot pour mot dans la note est refusée (invention) : l'app sait ainsi de quelle
- * note vient la réponse, sans croire le modèle sur parole.
+ * note vient la réponse, sans croire le modèle sur parole. Une réponse courte (« 21 km ») est acceptée
+ * si elle contient un vrai mot ou un chiffre ; l'app montre alors la phrase entière de la note.
  */
 export function checkQuote(raw: string, noteText: string): Checked<string> {
   const text = raw.replace(/^[«"“\s]+|[»"”\s]+$/g, '').trim();
   if (text === '') return { ok: false, reason: 'empty' };
   if (/^non\b[\s.!]*$/i.test(text) || (saysUnknown(text) && text.length < 40)) return { ok: false, reason: 'no-answer' };
-  const needle = normalizeForQuote(text.replace(/^\[\d+\]\s*/, '')).replace(/^[.\s]+|[\s]+$/g, '');
-  if (needle.length < INSIGHTS.quoteMinChars) return { ok: false, reason: 'bad-quote' };
-  const hay = normalizeForQuote(noteText);
+  const clean = text.replace(/^\[\d+\]\s*/, '');
+  const needle = normalizeForQuote(clean).replace(/^[.\s]+|[\s]+$/g, '');
   const bare = needle.replace(/[.!?…]+$/, '');
-  if (!hay.includes(bare)) return { ok: false, reason: 'bad-quote' };
-  return { ok: true, value: text.replace(/^\[\d+\]\s*/, '') };
+  if (bare.length < INSIGHTS.quoteMinChars || !/\d|[\p{L}]{3,}/u.test(bare)) return { ok: false, reason: 'bad-quote' };
+  if (!normalizeForQuote(noteText).includes(bare)) return { ok: false, reason: 'bad-quote' };
+  const whole = sentencesOf(noteText).find((s) => normalizeForQuote(s).includes(bare));
+  return { ok: true, value: whole ?? clean };
 }

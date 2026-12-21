@@ -87,8 +87,13 @@ describe('gardien : phrase recopiée d’une note', () => {
     expect(checkQuote('Je ne sais pas.', NOTE)).toEqual({ ok: false, reason: 'no-answer' });
     expect(checkQuote('  ', NOTE)).toEqual({ ok: false, reason: 'empty' });
   });
-  it('refuse une phrase trop courte', () => {
+  it('refuse une réponse sans vrai mot ni chiffre', () => {
     expect(checkQuote('km', NOTE)).toEqual({ ok: false, reason: 'bad-quote' });
+    expect(checkQuote('de', NOTE)).toEqual({ ok: false, reason: 'bad-quote' });
+  });
+  it('accepte une réponse courte et montre la phrase entière de la note', () => {
+    expect(checkQuote('21 km.', NOTE)).toEqual({ ok: true, value: 'Objectif : boucler 21 km en avril.' });
+    expect(checkQuote('Trois sorties', NOTE)).toEqual({ ok: true, value: 'Trois sorties par semaine.' });
   });
 });
 

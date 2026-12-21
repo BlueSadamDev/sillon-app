@@ -202,5 +202,5 @@ export const INSIGHTS = {
   /** Nouvelles tentatives quand le gardien refuse la réponse du modèle. */
   retries: 1,
   /** Phrase recopiée d'un extrait (réponse à une question) : longueur minimale en caractères. */
-  quoteMinChars: 8,
+  quoteMinChars: 3,
 } as const;
