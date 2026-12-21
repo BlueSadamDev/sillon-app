@@ -1,7 +1,8 @@
 # Cahier des charges – Sillon
 
 Nom de l'app : **Sillon** (application de notes personnelle avec IA locale).
-Version : 0.11 (17 décembre 2026). Changements par rapport à la 0.10 : fin du lot 7.0 (section 7 : essais sur appareils reportés au début du lot 7), permission caméra limitée à l'appairage du lot 7 et app « Sillon (essai) » (section 3).
+Version : 0.12 (21 décembre 2026). Changements par rapport à la 0.11 : modèle de rédaction Luth-LFM2 1.2B (lot 4, section 2).
+Version 0.11 (17 décembre 2026). Changements par rapport à la 0.10 : fin du lot 7.0 (section 7 : essais sur appareils reportés au début du lot 7), permission caméra limitée à l'appairage du lot 7 et app « Sillon (essai) » (section 3).
 Version 0.10 (24 novembre 2026). Changements par rapport à la 0.9 : précisions du lot 3 (F4 et F5 : recherche par le sens, notes liées, seuil réglable, notes longues).
 Version 0.9 (24 novembre 2026). Changements par rapport à la 0.8 : synchronisation entre le téléphone et une tablette Android par un relais sur le mini PC via Tailscale (lots 7.0, 7 et 7.1), collaboration à plusieurs (lot 8), d'après `docs/ETUDE_SYNCHRONISATION.md` ; destination de sauvegarde au choix (lot 2.2) ; clé de secours unique pour le coffre et la sauvegarde (lot 7) ; sauvegarde automatique d'Android désactivée (section 6).
 Version 0.8 (24 novembre 2026). Changements par rapport à la 0.7 : accès au dossier pCloud déclaré perdu seulement après plusieurs essais espacés (F7), choix du lot 2.1 pour le partage simple (F10).
@@ -25,7 +26,7 @@ Version 0.4 (22 novembre 2026). Changements par rapport à la 0.3 (décisions du
 | Élément | Rôle | Technologie |
 | --- | --- | --- |
 | App Android | Saisie, lecture, recherche, IA, sauvegarde | Expo (React Native, TypeScript), SQLite local, rendu Markdown par react-native-marked, APK construit par GitHub Actions |
-| IA locale | Embeddings (recherche par le sens) et rédaction des insights | llama.rn ; modèle de rédaction LFM2.5 1.2B (validé sur Aube) ; modèle d'embeddings EmbeddingGemma 300M QAT Q8_0 (313 Mo, choisi au lot 0) |
+| IA locale | Embeddings (recherche par le sens) et rédaction des insights | llama.rn ; modèle de rédaction Luth-LFM2 1.2B Q4_K_M (697 Mo, version française de LFM2 1.2B, retenue au lot 4 : environ 50 jetons par seconde sur le S21) ; modèle d'embeddings EmbeddingGemma 300M QAT Q8_0 (313 Mo, choisi au lot 0) |
 | Sauvegarde | Copie chiffrée hors du téléphone | Fichier chiffré par l'app, écrit dans un **dossier pCloud choisi une fois** via le sélecteur de dossiers d'Android (l'app pCloud joue le rôle de « fournisseur de fichiers ») ; chiffrement par react-native-libsodium |
 | Synchronisation (lot 7) | Mêmes notes sur le téléphone et la tablette | Relais Node.js sur le mini PC (Minisforum Z83-F, sous Debian), joint uniquement par Tailscale ; notes en documents Yjs, messages chiffrés (XChaCha20-Poly1305) et signés (Ed25519) par les appareils ; voir `docs/ETUDE_SYNCHRONISATION.md` |
 

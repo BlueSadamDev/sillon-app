@@ -469,12 +469,12 @@ export const t = {
   writerBench: {
     title: 'Banc d’essai : rédaction',
     intro:
-      'Importe le fichier LFM2.5 (.gguf), puis lance la mesure : 5 petites tâches sur des notes fictives (résumé, tags, deux questions, pistes de la semaine). Aucune vraie note n’est lue. Garde Sillon à l’écran pendant la mesure.',
+      'Importe le fichier du modèle (.gguf), puis lance la mesure : 4 petites tâches sur des notes fictives (résumé, tags, deux questions), avec les vraies consignes et le gardien de Sillon. Aucune vraie note n’est lue. Garde Sillon à l’écran pendant la mesure.',
     import: 'Importer le modèle de rédaction (.gguf)',
-    none: 'Aucun modèle LFM2.5 importé pour l’instant.',
-    run: (name: string) => `Mesurer : ${name}`,
+    none: 'Aucun modèle de rédaction importé pour l’instant.',
+    run: (size: string) => `Mesurer le modèle de rédaction (${size})`,
     coexist: 'Vérifier la cohabitation avec la recherche par le sens',
-    remove: 'Supprimer ce modèle',
+    remove: 'Supprimer le modèle de rédaction',
   },
   embeddings: {
     title: 'Banc d’essai : embeddings',

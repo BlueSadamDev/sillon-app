@@ -1,6 +1,10 @@
 # Tests du lot 4 (insights) sur le Samsung S21
 
-## Étape 1 : banc d'essai du modèle de rédaction
+## Étape 1 : banc d'essai du modèle de rédaction (fait le 21 décembre 2026)
+
+Résultat : 4 réponses justes sur 5, rédaction à environ 50 jetons par seconde, chargement en 0,8 s,
+cohabitation avec la recherche par le sens vérifiée (vecteurs identiques). Modèle retenu : Luth-LFM2
+1.2B Q4_K_M. Tests 3, 5 et 6 non rapportés.
 
 Compte > « Bancs d'essai » > « Modèle de rédaction (lot 4) ». Le banc n'utilise que des notes
 fictives. Garder Sillon à l'écran pendant les mesures (ne pas changer d'app).
@@ -20,3 +24,19 @@ fictives. Garder Sillon à l'écran pendant les mesures (ne pas changer d'app).
   Une phrase suffit.
 
 Le fichier du modèle reste importé (environ 700 Mo) : il servira à l'étape suivante.
+
+## Étape 2 : moteur, consignes et gardien (banc d'essai mis à jour)
+
+Même écran : Compte > « Bancs d'essai » > « Modèle de rédaction (lot 4) ». Le banc utilise maintenant
+les **vraies consignes** et le **vrai gardien** de Sillon, sur des notes fictives. Le modèle déjà
+importé est reconnu tout seul (vérification de son empreinte une fois, quelques secondes).
+
+- [ ] **7. Reconnaissance.** À l'ouverture, les boutons « Mesurer… » et « Vérifier la cohabitation… »
+  apparaissent sans réimporter le fichier.
+- [ ] **8. Mesure.** « Mesurer le modèle de rédaction ». Attendu : 4 tâches (résumé, tags, question
+  avec réponse, question sans réponse), chacune « OK » ou « NON (refusée par le gardien…) », puis le
+  « Bilan ». Capture de tout le journal.
+- [ ] **9. Résumé.** Il ne doit plus commencer par « La personne ».
+- [ ] **10. Tags.** Les tags acceptés sont d'un seul mot.
+- [ ] **11. Répéter.** Relancer deux fois la mesure : les réponses changent peu ; noter si une tâche
+  passe parfois en « NON ».

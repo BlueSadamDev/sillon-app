@@ -153,16 +153,21 @@ export const SEMANTIC_SEARCH = {
 // ——— Lot 4 : modèle de rédaction (insights) ———
 
 /**
- * Modèle de rédaction : LFM2.5 1.2B Instruct, quantification Q4_K_M (validé sur le S21 dans Aube).
- * Étape 1 du lot 4 : l'empreinte SHA-256 n'est pas encore connue ; le banc d'essai l'affiche au
- * premier import, puis elle sera fixée ici (seul ce fichier sera alors accepté).
+ * Modèle de rédaction retenu au lot 4 (mesuré sur le S21, rapport du lot 4) : Luth-LFM2 1.2B, une
+ * version de LFM2 1.2B affinée pour le français, quantification Q4_K_M. Seul ce fichier est accepté
+ * (taille, puis empreinte SHA-256).
  */
 export const WRITER_MODEL = {
-  label: 'LFM2.5 1.2B Instruct',
-  /** Morceau du nom de fichier qui reconnaît le modèle dans le banc d'essai (en minuscules). */
-  match: 'lfm2',
-  sha256: null as string | null,
+  /** Identifiant rangé avec chaque insight : changer de modèle invalide les anciens. */
+  id: 'luth-lfm2-1.2b-q4_k_m',
+  label: 'Luth-LFM2 1.2B',
+  fileName: 'Luth-LFM2-1.2B.Q4_K_M.gguf',
+  sha256: '9ca9c9a4f53ec05855434061a65f541e1336a47fa7fdc38a2215b6a6e4e7d18d',
+  sizeBytes: 730_895_296,
 } as const;
+
+/** Fichier (à côté des modèles) qui garde le résultat de la vérification du modèle de rédaction. */
+export const WRITER_MODEL_RECORD = 'writer-model.json';
 
 /** Paramètres du moteur llama.rn pour la rédaction. */
 export const WRITER_ENGINE = {
@@ -175,4 +180,25 @@ export const WRITER_ENGINE = {
   temperature: 0.2,
   /** Longueur maximale d'une réponse, en jetons. */
   maxAnswerTokens: 200,
+  /** Le modèle est libéré après ce temps sans rien à rédiger (ms). */
+  releaseAfterMs: 30_000,
+} as const;
+
+/** Ce que l'app donne au modèle et ce qu'elle accepte en retour (le « gardien », CLAUDE.md). */
+export const INSIGHTS = {
+  /** Extraits donnés au modèle pour une question (3 à 5 selon les règles de l'IA). */
+  maxExcerpts: 4,
+  /** Longueur d'un extrait, en caractères. */
+  excerptChars: 700,
+  /** Longueur de la note donnée pour un résumé ou des tags, en caractères. */
+  noteChars: 2500,
+  /** Résumé : longueur acceptée. Au-delà, il est coupé à la dernière phrase entière ; trop court = refusé. */
+  summaryMinChars: 20,
+  summaryMaxChars: 320,
+  /** Tags proposés : nombre maximal et longueur maximale (celle des tags de l'app). */
+  maxTags: 3,
+  /** Réponse à une question : longueur maximale acceptée. */
+  answerMaxChars: 450,
+  /** Nouvelles tentatives quand le gardien refuse la réponse du modèle. */
+  retries: 1,
 } as const;

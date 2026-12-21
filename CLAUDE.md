@@ -52,7 +52,7 @@
 
 ## IA locale
 - **100 % sur le téléphone**, avec `llama.rn`. Aucun appel réseau dans le code de l'IA.
-- Modèle de rédaction : LFM2.5 1.2B Instruct (Q4_K_M), déjà validé sur le Samsung Galaxy S21 dans le projet Aube. Modèle d'embeddings : choisi au lot 0, résultat dans un rapport `docs/`.
+- Modèle de rédaction : **Luth-LFM2 1.2B** (Q4_K_M, fichier `Luth-LFM2-1.2B.Q4_K_M.gguf`, 697 Mo), une version de LFM2 1.2B affinée pour le français, retenue au lot 4 après mesure sur le Samsung Galaxy S21 (environ 50 jetons par seconde). Taille et empreinte SHA-256 fixées dans `src/ai/settings.ts`. Modèle d'embeddings : choisi au lot 0, résultat dans un rapport `docs/`.
 - Modèles installés par **import manuel du fichier** (`expo-document-picker`), vérifiés (taille et empreinte SHA-256), copiés dans l'espace privé de l'app, supprimables. L'app ne télécharge jamais de modèle.
 - Les fichiers de modèle (`*.gguf`, `*.pte`, `*.bin`, `*.safetensors`, `*.onnx`…) ne vont **jamais** dans le dépôt (bloqués par `.gitignore`).
 - **L'app prépare, le modèle formule** : l'app choisit les notes concernées (au plus 3 à 5 extraits), compte les thèmes, repère les liens. Le modèle ne rédige qu'à partir de ce qu'on lui donne. Chaque insight cite ses notes sources ; un insight sans source est refusé.

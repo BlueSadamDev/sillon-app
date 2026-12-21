@@ -1,5 +1,5 @@
 // Vérification du fichier du modèle d'embeddings (taille, puis empreinte SHA-256). Calculs purs.
-import { EMBEDDING_MODEL } from './settings';
+import { EMBEDDING_MODEL, WRITER_MODEL } from './settings';
 
 export type ModelRefusal = 'not-gguf' | 'wrong-size' | 'wrong-file' | 'no-space' | 'unreadable';
 
@@ -35,6 +35,27 @@ export function isInstalledModelValid(record: ModelRecord | null, fileSizeBytes:
     fileSizeBytes !== null &&
     record.modelId === EMBEDDING_MODEL.id &&
     record.sha256 === EMBEDDING_MODEL.sha256 &&
+    record.sizeBytes === fileSizeBytes
+  );
+}
+
+// Modèle de rédaction (lot 4) : même vérification, avec sa propre taille et sa propre empreinte.
+
+export function checkWriterCandidate(file: { name: string; sizeBytes: number }): ModelRefusal | null {
+  if (!file.name.toLowerCase().endsWith('.gguf')) return 'not-gguf';
+  return file.sizeBytes === WRITER_MODEL.sizeBytes ? null : 'wrong-size';
+}
+
+export function checkWriterDigest(sha256: string): ModelRefusal | null {
+  return sha256.trim().toLowerCase() === WRITER_MODEL.sha256 ? null : 'wrong-file';
+}
+
+export function isInstalledWriterValid(record: ModelRecord | null, fileSizeBytes: number | null): boolean {
+  return (
+    record !== null &&
+    fileSizeBytes === WRITER_MODEL.sizeBytes &&
+    record.modelId === WRITER_MODEL.id &&
+    record.sha256 === WRITER_MODEL.sha256 &&
     record.sizeBytes === fileSizeBytes
   );
 }
