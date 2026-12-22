@@ -77,6 +77,12 @@ describe('gardien : phrase recopiée d’une note', () => {
   it('accepte l’apostrophe droite ou courbe', () => {
     expect(checkQuote('Plan d’entraînement', NOTE).ok).toBe(true);
   });
+  it('retrouve une phrase dans une liste à puces, sans les puces', () => {
+    const list = '# Vins\n- Chinon rouge\n- Muscadet frais\n* **Sancerre** blanc';
+    expect(checkQuote('Chinon rouge', list)).toEqual({ ok: true, value: 'Chinon rouge' });
+    expect(checkQuote('Chinon rouge Muscadet frais', list).ok).toBe(true);
+    expect(checkQuote('Sancerre blanc', list)).toEqual({ ok: true, value: 'Sancerre blanc' });
+  });
   it('refuse une phrase inventée ou arrangée', () => {
     expect(checkQuote('Il faut courir 42 km en mai.', NOTE)).toEqual({ ok: false, reason: 'bad-quote' });
     expect(checkQuote('Boucler 21 km en avril, objectif', NOTE).ok).toBe(false);

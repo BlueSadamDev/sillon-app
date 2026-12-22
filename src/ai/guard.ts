@@ -103,10 +103,20 @@ export function checkAnswer(raw: string, excerptCount: number): Checked<Answer> 
 /** Texte comparé sans tenir compte des majuscules, des apostrophes, des espaces ni de la ponctuation autour. */
 function normalizeForQuote(text: string): string {
   return text
+    .replace(/^[ \t]*(?:[-*+•>]\s+|#{1,6}\s+|\d+[.)]\s+)?(?:\[[ xX]\]\s+)?/gm, '')
+    .replace(/(\*\*|__|`)/g, '')
     .toLocaleLowerCase('fr')
     .replace(/[’‘`]/g, "'")
     .replace(/[«»"“”]/g, ' ')
     .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Ligne de note montrée à l'utilisateur : sans puce, titre ni gras Markdown. */
+function plainLine(line: string): string {
+  return line
+    .replace(/^[ \t]*(?:[-*+•>]\s+|#{1,6}\s+|\d+[.)]\s+)?(?:\[[ xX]\]\s+)?/, '')
+    .replace(/(\*\*|__|`)/g, '')
     .trim();
 }
 
@@ -131,5 +141,5 @@ export function checkQuote(raw: string, noteText: string): Checked<string> {
   if (bare.length < INSIGHTS.quoteMinChars || !/\d|[\p{L}]{3,}/u.test(bare)) return { ok: false, reason: 'bad-quote' };
   if (!normalizeForQuote(noteText).includes(bare)) return { ok: false, reason: 'bad-quote' };
   const whole = sentencesOf(noteText).find((s) => normalizeForQuote(s).includes(bare));
-  return { ok: true, value: whole ?? clean };
+  return { ok: true, value: whole ? plainLine(whole) : clean };
 }

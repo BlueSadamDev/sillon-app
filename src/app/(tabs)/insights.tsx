@@ -20,7 +20,7 @@ type State =
   | { kind: 'working' }
   | { kind: 'absent'; what: 'writer' | 'sense' }
   | { kind: 'failed' }
-  | { kind: 'unknown' }
+  | { kind: 'unknown'; why: 'no-notes' | 'no-answer' }
   | { kind: 'found'; answers: Answer[] };
 
 export default function Insights() {
@@ -38,15 +38,15 @@ export default function Insights() {
     try {
       const writer = sharedWriter();
       if (!writer) return setState({ kind: 'absent', what: 'writer' });
-      const near = await search(q, []);
+      const near = await search(q, [], INSIGHTS.questionThreshold);
       if (near.kind === 'absent') return setState({ kind: 'absent', what: 'sense' });
-      if (near.kind === 'pending') return setState({ kind: 'unknown' });
+      if (near.kind === 'pending') return setState({ kind: 'unknown', why: 'no-notes' });
       const repo = await openNotes();
       const notes = (await Promise.all(near.notes.slice(0, INSIGHTS.maxExcerpts).map((r) => repo.get(r.id)))).filter(
         (n): n is NonNullable<typeof n> => n !== null && n.deletedAt === null,
       );
       const result: Asked = await askNotes(writer, q, notes);
-      if (result.kind === 'unknown') return setState({ kind: 'unknown' });
+      if (result.kind === 'unknown') return setState({ kind: 'unknown', why: notes.length === 0 ? 'no-notes' : 'no-answer' });
       const answers = result.quotes.map((r) => ({
         noteId: r.noteId,
         title: notes.find((n) => n.id === r.noteId)?.title || t.note.untitled,
@@ -88,7 +88,7 @@ export default function Insights() {
         {state.kind === 'failed' && <Text style={type.secondary}>{s.failed}</Text>}
         {state.kind === 'unknown' && (
           <View style={styles.card}>
-            <Text style={type.rowTitle}>{s.unknown}</Text>
+            <Text style={type.rowTitle}>{state.why === 'no-notes' ? s.unknownNoNotes : s.unknownNoAnswer}</Text>
           </View>
         )}
         {state.kind === 'absent' && (

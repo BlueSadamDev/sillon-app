@@ -205,4 +205,9 @@ export const INSIGHTS = {
   quoteMinChars: 3,
   /** Nombre de phrases trouvées au-delà duquel on arrête de chercher dans les autres notes. */
   maxQuotes: 2,
+  /**
+   * Seuil de proximité (cosinus) pour choisir les notes d'une question : plus bas que celui des notes
+   * liées, car une question est courte et le modèle écarte lui-même les notes sans réponse.
+   */
+  questionThreshold: 0.4,
 } as const;

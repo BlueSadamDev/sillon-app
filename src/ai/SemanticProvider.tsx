@@ -53,7 +53,7 @@ type SemanticState = {
   /** Une note vient d'être enregistrée : son vecteur sera calculé peu après. */
   noteSaved(): void;
   related(noteId: string): Promise<SemanticAnswer>;
-  search(query: string, alreadyFound: string[]): Promise<SemanticAnswer>;
+  search(query: string, alreadyFound: string[], minScore?: number): Promise<SemanticAnswer>;
 };
 
 const LEVEL_KEY = 'proximity-level';
@@ -165,12 +165,12 @@ export function SemanticProvider({ children }: { children: ReactNode }) {
   );
 
   const search = useCallback(
-    async (query: string, alreadyFound: string[]): Promise<SemanticAnswer> => {
+    async (query: string, alreadyFound: string[], minScore?: number): Promise<SemanticAnswer> => {
       const lazy = engine.current;
       if (!modelUri || !lazy) return { kind: 'absent' };
       const vector = await lazy.embed(queryText(query));
       if (!isValidVector(vector, EMBEDDING_MODEL.dimension)) return { kind: 'ready', notes: [] };
-      const notes = semanticResults(vector, await loadAll(), threshold, SEMANTIC_SEARCH.maxResults, alreadyFound);
+      const notes = semanticResults(vector, await loadAll(), minScore ?? threshold, SEMANTIC_SEARCH.maxResults, alreadyFound);
       return { kind: 'ready', notes };
     },
     [modelUri, loadAll, threshold],
