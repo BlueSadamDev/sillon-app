@@ -3,7 +3,7 @@
 // Enregistrement automatique ; bascule « Lire » / « Écrire » dans l'en-tête et « Enregistrer » dans la
 // barre d'outils (lot 1.1).
 import * as Clipboard from 'expo-clipboard';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
@@ -55,6 +55,7 @@ export default function NoteScreen() {
   const [archived, setArchived] = useState(false);
   const [parentId, setParentId] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState(0);
+  const [summary, setSummary] = useState<string | null>(null);
   const [all, setAll] = useState<NoteWithCount[]>([]);
   const [menu, setMenu] = useState<'none' | 'actions' | 'move'>('none');
   const [selection, setSelection] = useState<Selection>({ start: 0, end: 0 });
@@ -82,6 +83,7 @@ export default function NoteScreen() {
       setArchived(note.archivedAt !== null);
       setParentId(note.parentId);
       setUpdatedAt(note.updatedAt);
+      setSummary(note.summary);
       setAll(notes);
       setMode(startMode === 'write' || (d.title === '' && d.body === '') ? 'write' : 'read');
       setLoaded(true);
@@ -90,6 +92,25 @@ export default function NoteScreen() {
       alive = false;
     };
   }, [id, startMode]);
+
+  // Au retour de l'écran « Résumé et tags proposés » : relit le résumé et les tags ajoutés par ce bouton.
+  useFocusEffect(
+    useCallback(() => {
+      if (!loaded) return;
+      (async () => {
+        const note = await (await openNotes()).get(id);
+        if (!note) return;
+        setSummary(note.summary);
+        if (note.body !== saved.current.body && latest.current.body === saved.current.body) {
+          const d = { title: note.title, body: note.body };
+          saved.current = d;
+          latest.current = d;
+          setDraft(d);
+          setUpdatedAt(note.updatedAt);
+        }
+      })().catch(() => undefined);
+    }, [id, loaded]),
+  );
 
   const save = useCallback(async () => {
     const d = latest.current;
@@ -195,6 +216,13 @@ export default function NoteScreen() {
     toast({ message: t.note.copied });
   }
 
+  /** Menu « … » : résumé et tags proposés par l'IA locale (lot 4). La dernière version tapée est enregistrée d'abord. */
+  async function proposals() {
+    setMenu('none');
+    await save();
+    router.push({ pathname: '/proposer', params: { id } });
+  }
+
   /** Menu « … » : partager la note (F10, lot 2.1). La dernière version tapée est enregistrée d'abord. */
   async function share() {
     setMenu('none');
@@ -268,6 +296,12 @@ export default function NoteScreen() {
   const header = (
     <View style={styles.meta}>
       {mode === 'read' && <Text style={type.noteTitle}>{draft.title || t.note.untitled}</Text>}
+      {mode === 'read' && summary !== null && (
+        <Text style={[type.secondary, styles.summary]}>
+          <Text style={styles.summaryLabel}>{t.note.summaryLabel}. </Text>
+          {summary}
+        </Text>
+      )}
       {(tags.length > 0 || updatedAt > 0) && (
         <View style={styles.tags}>
           {tags.map((tag) => (
@@ -359,6 +393,7 @@ export default function NoteScreen() {
       <Sheet visible={menu === 'actions'} onClose={() => setMenu('none')}>
         <SheetItem label={pinned ? t.note.unpin : t.note.pin} onPress={togglePin} />
         <SheetItem label={t.note.copyAll} onPress={copyAll} />
+        <SheetItem label={t.note.proposals} onPress={proposals} />
         <SheetItem label={t.note.share} onPress={share} />
         <SheetItem label={t.note.newChild} onPress={newChild} />
         <SheetItem label={t.note.move} onPress={() => setMenu('move')} />
@@ -421,6 +456,8 @@ const styles = StyleSheet.create({
   writeHead: { paddingHorizontal: space.screenNote, gap: 4 },
   titleInput: { padding: 0, paddingVertical: 4 },
   meta: { gap: 8, paddingBottom: 12 },
+  summary: { fontStyle: 'italic' },
+  summaryLabel: { ...font('bold'), fontStyle: 'normal' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   tag: {
     ...type.small,

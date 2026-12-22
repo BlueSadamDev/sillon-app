@@ -61,6 +61,10 @@ const MIGRATIONS: string[] = [
     computed_at INTEGER NOT NULL
   );
   `,
+  // Version 6 : résumé accepté d'une note (lot 4). Champ à part : jamais mélangé au texte de la note.
+  `
+  ALTER TABLE notes ADD COLUMN summary TEXT;
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

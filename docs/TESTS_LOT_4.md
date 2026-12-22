@@ -59,3 +59,27 @@ phrase inventée est refusée. La réponse montrée sera la phrase trouvée, ave
   ligne « Consigne A… » (référence) et une ligne « Consigne D (un extrait à la fois) : x/6 bonnes
   réponses, y/3 bons refus, z fausses pistes ; N s par question », avec le détail des erreurs.
   Capture de tout le journal (faire défiler).
+
+### Étape 2, résultat de la troisième mesure (22 décembre) : fait
+
+Consigne D : **5/6 bonnes réponses, 3/3 bons refus, 0 fausse piste, 2,6 s par question**. Résumé et
+tags acceptés. La méthode est retenue pour les questions (étape 4).
+
+## Étape 3 : résumé et tags proposés (menu « … » d'une note)
+
+Dans une note : « … » > **Résumé et tags proposés**. Le modèle de rédaction (déjà importé) est chargé
+quand l'écran s'ouvre, puis libéré à la sortie. Il faut au moins une note fictive de quelques lignes
+(par exemple : un plan d'entraînement pour un semi-marathon). **Ne mets pas de vraie note dans une
+capture d'écran envoyée ici.**
+
+- [ ] **14. Ouverture.** Le menu « … » propose « Résumé et tags proposés ». L'écran affiche d'abord
+  « Sillon lit ta note… », puis (quelques secondes) un résumé et des tags.
+- [ ] **15. Garder le résumé.** « Garder ce résumé » : message « Résumé gardé avec la note. » ; en
+  revenant à la note (mode Lire), le résumé apparaît sous le titre. Le texte de la note n'a pas changé.
+- [ ] **16. Tags.** Les tags sont d'un seul mot, tous sélectionnés. Toucher un tag l'écarte. « Ajouter
+  N tags à la note » les écrit à la fin du texte (`#mot`) ; ils apparaissent comme tags de la note.
+- [ ] **17. Retirer.** Rouvrir l'écran : le résumé gardé est affiché avec « Retirer le résumé gardé ».
+- [ ] **18. Note vide / modèle absent.** Une note vide affiche « Cette note est vide… ».
+- [ ] **19. Sauvegarde.** Sauvegarder maintenant, puis Compte > Restaurer la sauvegarde : le résumé gardé
+  est toujours là (la sauvegarde passe en version 3 ; les anciennes restent lisibles).
+- [ ] **20. Mémoire.** Après avoir quitté l'écran, l'app reste fluide (le modèle est libéré).

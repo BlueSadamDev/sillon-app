@@ -69,6 +69,7 @@ function Gate() {
           <Stack.Screen name="essai-relais" options={{ title: t.relayBench.title }} />
           <Stack.Screen name="essai-appairage" options={{ title: t.pairingBench.title }} />
           <Stack.Screen name="modele" options={{ headerShown: false }} />
+          <Stack.Screen name="proposer" options={{ headerShown: false }} />
         </Stack>
         </SemanticProvider>
       )}

@@ -21,6 +21,7 @@ function note(id: string, title: string, body: string, extra: Partial<Note> = {}
     archivedAt: null,
     authorId: 'auteur-fictif',
     deviceId: 'appareil-fictif',
+    summary: null,
     ...extra,
   };
 }

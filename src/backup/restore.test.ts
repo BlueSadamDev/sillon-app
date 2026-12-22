@@ -85,7 +85,7 @@ describe('sauvegarde puis restauration', () => {
     if (!parsed.ok) return;
     expect(parsed.content.username).toBe('camille');
     expect(parsed.content.authorId).toBe(AUTHOR);
-    expect(parsed.content.version).toBe(2);
+    expect(parsed.content.version).toBe(3);
     expect(parsed.content.settings).toEqual({ lockDelayMin: 15 });
     expect(summarize(parsed.content)).toEqual({ createdAt: 1_700_000_500_000, notes: 4, archived: 2, trashed: 1 });
 
@@ -224,7 +224,10 @@ describe('format version 1 figé', () => {
 
 describe('format version 2 figé', () => {
   function v2Payload() {
-    return buildPayload({
+    // Écrit à la main : buildPayload écrit désormais la version 3.
+    return JSON.stringify({
+      format: 'sillon-backup',
+      version: 2,
       createdAt: 1_700_000_000_000,
       schemaVersion: 3,
       username: 'camille',
@@ -244,6 +247,7 @@ describe('format version 2 figé', () => {
       ['Voyage à Lisbonne', 'auteur-fictif-1', 'appareil-fictif-1'],
       ['Jardin', 'auteur-fictif-1', 'appareil-fictif-2'],
     ]);
+    expect(opened.content.notes.map((n) => n.summary)).toEqual([null, null]); // pas de résumé avant la version 3
   });
 
   it('produit toujours les mêmes octets pour les mêmes entrées', () => {
@@ -253,13 +257,46 @@ describe('format version 2 figé', () => {
   });
 });
 
+describe('format version 3 (résumés acceptés)', () => {
+  it('sauvegarde puis restaure le résumé accepté d’une note, sans changer le reste', async () => {
+    const source = await freshRepo();
+    const a = await source.create({ title: 'Voyage', body: 'Visiter le musée. #voyage' });
+    const b = await source.create({ title: 'Jardin', body: 'Semer les tomates.' });
+    await source.setSummary(a.id, 'Un voyage à préparer, avec une visite de musée.');
+    const before = await source.exportAll();
+    const parsed = parsePayload(
+      buildPayload({
+        createdAt: 1,
+        schemaVersion: SCHEMA_VERSION,
+        username: 'camille',
+        authorId: AUTHOR,
+        settings: { lockDelayMin: 5 },
+        notes: before,
+      }),
+    );
+    if (!parsed.ok) throw new Error('contenu illisible');
+    expect(parsed.content.version).toBe(3);
+    const target = await freshRepo();
+    await target.replaceAll(parsed.content.notes);
+    expect(await target.exportAll()).toEqual(before);
+    expect((await target.get(a.id))?.summary).toBe('Un voyage à préparer, avec une visite de musée.');
+    expect((await target.get(b.id))?.summary).toBeNull();
+  });
+
+  it('refuse un résumé qui n’est pas du texte', () => {
+    const note = { id: 'a', title: '', body: '', parentId: null, pinned: false, createdAt: 1, updatedAt: 1, deletedAt: null, archivedAt: null, authorId: 'u', deviceId: 'd', summary: 12 };
+    const base = { createdAt: 1, schemaVersion: 6, username: 'x', authorId: 'u', settings: { lockDelayMin: 5 } };
+    expect(parsePayload(buildPayload({ ...base, notes: [note as never] }))).toEqual({ ok: false, problem: 'invalid' });
+  });
+});
+
 describe('contenu de la sauvegarde', () => {
   it('refuse un contenu étranger, d’une version inconnue ou incohérent', () => {
     expect(parsePayload('pas du json')).toEqual({ ok: false, problem: 'not-backup' });
     expect(parsePayload('{"format":"autre"}')).toEqual({ ok: false, problem: 'not-backup' });
     expect(parsePayload('{"format":"sillon-backup","version":99}')).toEqual({ ok: false, problem: 'unknown-version' });
     const base = { createdAt: 1, schemaVersion: 3, username: 'x', authorId: 'u', settings: { lockDelayMin: 5 } };
-    const note = { id: 'a', title: '', body: '', parentId: null, pinned: false, createdAt: 1, updatedAt: 1, deletedAt: null, archivedAt: null, authorId: 'u', deviceId: 'd' };
+    const note = { id: 'a', title: '', body: '', parentId: null, pinned: false, createdAt: 1, updatedAt: 1, deletedAt: null, archivedAt: null, authorId: 'u', deviceId: 'd', summary: null };
     expect(parsePayload(buildPayload({ ...base, notes: [note, note] }))).toEqual({ ok: false, problem: 'invalid' });
     expect(parsePayload(buildPayload({ ...base, notes: [{ ...note, pinned: 1 } as never] }))).toEqual({
       ok: false,
@@ -268,12 +305,12 @@ describe('contenu de la sauvegarde', () => {
     // Version 2 : une note sans auteur ni appareil est incohérente.
     const { authorId: _a, deviceId: _d, ...withoutIds } = note;
     expect(parsePayload(buildPayload({ ...base, notes: [withoutIds as never] }))).toEqual({ ok: false, problem: 'invalid' });
-    expect(parsePayload('{"format":"sillon-backup","version":3}')).toEqual({ ok: false, problem: 'unknown-version' });
+    expect(parsePayload('{"format":"sillon-backup","version":4}')).toEqual({ ok: false, problem: 'unknown-version' });
   });
 
   it('remet à la racine une note dont la parente manque', () => {
     const base = { createdAt: 1, schemaVersion: 3, username: 'x', authorId: 'u', settings: { lockDelayMin: 5 } };
-    const note = { id: 'a', title: '', body: '', parentId: 'disparue', pinned: false, createdAt: 1, updatedAt: 1, deletedAt: null, archivedAt: null, authorId: 'u', deviceId: 'd' };
+    const note = { id: 'a', title: '', body: '', parentId: 'disparue', pinned: false, createdAt: 1, updatedAt: 1, deletedAt: null, archivedAt: null, authorId: 'u', deviceId: 'd', summary: null };
     const parsed = parsePayload(buildPayload({ ...base, notes: [note] }));
     expect(parsed.ok && parsed.content.notes[0].parentId).toBeNull();
   });

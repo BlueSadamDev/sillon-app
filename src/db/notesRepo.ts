@@ -21,10 +21,11 @@ type Row = {
   archived_at: number | null;
   author_id: string | null;
   device_id: string | null;
+  summary: string | null;
 };
 
 const COLUMNS =
-  'id, title, body, parent_id, pinned, created_at, updated_at, deleted_at, archived_at, author_id, device_id';
+  'id, title, body, parent_id, pinned, created_at, updated_at, deleted_at, archived_at, author_id, device_id, summary';
 const ALIVE = 'deleted_at IS NULL';
 /** Hors corbeille et hors archives (accueil). */
 const ACTIVE = 'deleted_at IS NULL AND archived_at IS NULL';
@@ -42,6 +43,7 @@ function toNote(r: Row): Note {
     archivedAt: r.archived_at,
     authorId: r.author_id,
     deviceId: r.device_id,
+    summary: r.summary,
   };
 }
 
@@ -109,10 +111,11 @@ export function createNotesRepo(db: Db, { now, newId, identity = () => NO_IDENTI
         archivedAt: null,
         authorId: identity().authorId,
         deviceId: device(),
+        summary: null,
       };
       await db.transaction(async () => {
         await db.run(
-          `INSERT INTO notes (${COLUMNS}) VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, ?, ?)`,
+          `INSERT INTO notes (${COLUMNS}) VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, ?, ?, NULL)`,
           [note.id, note.title, note.body, note.parentId, t, t, note.authorId, note.deviceId],
         );
         await writeIndex(note.id, note.title, note.body);
@@ -132,6 +135,11 @@ export function createNotesRepo(db: Db, { now, newId, identity = () => NO_IDENTI
         ]);
         await writeIndex(id, changes.title, changes.body);
       });
+    },
+
+    /** Résumé accepté par l'utilisateur (null pour l'enlever). La date de modification de la note ne change pas. */
+    async setSummary(id: string, summary: string | null): Promise<void> {
+      await db.run('UPDATE notes SET summary = ?, device_id = ? WHERE id = ?', [summary, device(), id]);
     },
 
     async setPinned(id: string, pinned: boolean): Promise<void> {
@@ -332,7 +340,7 @@ export function createNotesRepo(db: Db, { now, newId, identity = () => NO_IDENTI
         await db.run('DELETE FROM notes_fts');
         await db.run('DELETE FROM note_tags');
         for (const n of notes) {
-          await db.run(`INSERT INTO notes (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+          await db.run(`INSERT INTO notes (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
             n.id,
             n.title,
             n.body,
@@ -344,6 +352,7 @@ export function createNotesRepo(db: Db, { now, newId, identity = () => NO_IDENTI
             n.archivedAt,
             n.authorId,
             n.deviceId,
+            n.summary,
           ]);
           await writeIndex(n.id, n.title, n.body);
         }
