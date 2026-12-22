@@ -203,4 +203,6 @@ export const INSIGHTS = {
   retries: 1,
   /** Phrase recopiée d'un extrait (réponse à une question) : longueur minimale en caractères. */
   quoteMinChars: 3,
+  /** Nombre de phrases trouvées au-delà duquel on arrête de chercher dans les autres notes. */
+  maxQuotes: 2,
 } as const;

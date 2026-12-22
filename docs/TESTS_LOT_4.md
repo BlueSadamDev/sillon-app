@@ -83,3 +83,19 @@ capture d'écran envoyée ici.**
 - [ ] **19. Sauvegarde.** Sauvegarder maintenant, puis Compte > Restaurer la sauvegarde : le résumé gardé
   est toujours là (la sauvegarde passe en version 3 ; les anciennes restent lisibles).
 - [ ] **20. Mémoire.** Après avoir quitté l'écran, l'app reste fluide (le modèle est libéré).
+
+## Étape 4 : questions sur tes notes (onglet Insights)
+
+Il faut le modèle de la recherche par le sens (notes déjà lues par Sillon) et le modèle de rédaction.
+Crée quelques **notes fictives** (par exemple : « Jardin : semer les tomates fin mars, repiquer en
+mai », « Budget : loyer 1 050 euros », « Sport : courir 21 km en avril »).
+
+- [ ] **21. Réponse trouvée.** Onglet Insights, question « Quand repiquer les tomates ? » : la phrase
+  de la note s'affiche, avec « Dans « Jardin » → » qui ouvre la note.
+- [ ] **22. Sans réponse.** Question sans rapport (« Quelle est la capitale de l'Australie ? ») :
+  « Je ne sais pas : aucune de tes notes ne répond à cette question. » Rapide (le modèle n'est pas
+  appelé si aucune note n'est proche).
+- [ ] **23. Question proche mais sans réponse** (« Combien coûte l'électricité ? » avec la note Budget) :
+  « Je ne sais pas » ou aucune phrase inventée. Noter si une phrase fausse est affichée.
+- [ ] **24. Durée.** Noter le temps entre « Demander » et la réponse (attendu : 3 à 10 secondes).
+- [ ] **25. Modèle absent.** (facultatif) sans modèle de rédaction : message qui renvoie vers Essais.
