@@ -13,7 +13,7 @@ export type StoredModel = { name: string; uri: string; sizeBytes: number };
 export type ImportResult =
   | { kind: 'canceled' }
   | { kind: 'installed'; model: StoredModel; sha256: string; copyMs: number; hashMs: number }
-  | { kind: 'refused'; reason: 'not-gguf' | 'no-space' | 'unreadable' };
+  | { kind: 'refused'; reason: 'not-gguf' | 'not-accepted' | 'no-space' | 'unreadable' };
 
 function modelsDir(): Directory {
   const dir = new Directory(Paths.document, MODELS_DIR);
@@ -41,7 +41,8 @@ function deleteQuietly(file: File): void {
   }
 }
 
-export async function importModel(): Promise<ImportResult> {
+/** `accept` : contrôle du nom et de la taille, avant toute copie à côté des modèles déjà installés. */
+export async function importModel(accept?: (file: { name: string; sizeBytes: number }) => boolean): Promise<ImportResult> {
   const picked = await DocumentPicker.getDocumentAsync({ type: '*/*', multiple: false, copyToCacheDirectory: true });
   if (picked.canceled || picked.assets.length === 0) return { kind: 'canceled' };
   const asset = picked.assets[0];
@@ -49,6 +50,10 @@ export async function importModel(): Promise<ImportResult> {
   if (!asset.name.toLowerCase().endsWith('.gguf')) {
     deleteQuietly(temp);
     return { kind: 'refused', reason: 'not-gguf' };
+  }
+  if (accept && !accept({ name: asset.name, sizeBytes: temp.size ?? asset.size ?? 0 })) {
+    deleteQuietly(temp);
+    return { kind: 'refused', reason: 'not-accepted' };
   }
   try {
     const size = temp.size ?? 0;

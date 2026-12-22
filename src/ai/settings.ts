@@ -153,7 +153,7 @@ export const SEMANTIC_SEARCH = {
 // ——— Lot 4 : modèle de rédaction (insights) ———
 
 /**
- * Modèle de rédaction retenu au lot 4 (mesuré sur le S21, rapport du lot 4) : Luth-LFM2 1.2B, une
+ * Modèle de rédaction retenu au lot 4 (mesuré sur le Pixel 11) : Luth-LFM2 1.2B, une
  * version de LFM2 1.2B affinée pour le français, quantification Q4_K_M. Seul ce fichier est accepté
  * (taille, puis empreinte SHA-256).
  */
@@ -164,6 +164,22 @@ export const WRITER_MODEL = {
   fileName: 'Luth-LFM2-1.2B.Q4_K_M.gguf',
   sha256: '9ca9c9a4f53ec05855434061a65f541e1336a47fa7fdc38a2215b6a6e4e7d18d',
   sizeBytes: 730_895_296,
+} as const;
+
+/**
+ * Modèle comparé à Luth au banc d'essai seulement (jamais utilisé par les écrans) : Gemma 4 E2B, environ
+ * 3 Go. Le nom du fichier est contrôlé à l'import ; l'empreinte dit si c'est une version connue.
+ */
+export const COMPARED_MODEL = {
+  label: 'Gemma 4 E2B',
+  namePattern: /gemma-?4.*e2b.*\.gguf$/i,
+  /** Environ 2 à 5,5 Go : écarte le fichier d'images (mmproj, 1 Go) et les autres tailles. */
+  minBytes: 2_000_000_000,
+  maxBytes: 5_500_000_000,
+  known: [
+    { name: 'Q4_K_M (unsloth)', sha256: '740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8' },
+    { name: 'Q4_0 QAT (Google)', sha256: 'fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634' },
+  ],
 } as const;
 
 /** Fichier (à côté des modèles) qui garde le résultat de la vérification du modèle de rédaction. */

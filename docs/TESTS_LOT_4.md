@@ -1,4 +1,4 @@
-# Tests du lot 4 (insights) sur le Samsung S21
+# Tests du lot 4 (insights) sur le Pixel 11
 
 ## Étape 1 : banc d'essai du modèle de rédaction (fait le 21 décembre 2026)
 
@@ -107,3 +107,17 @@ Mesure faite sur ordinateur avec les mêmes fichiers de modèle que le télépho
   le bon passage. Toucher un passage ouvre sa note.
 - [ ] **24. Sans réponse.** « Quelle est la capitale de l'Australie ? » : « Je ne sais pas ».
 - [ ] **25. Durée.** Temps avant les passages, puis avant la phrase en gras (il n'y en a pas toujours).
+
+## Comparaison Luth / Gemma 4 E2B (banc d'essai)
+
+But : choisir le modèle des résumés, des tags et du futur bilan de la semaine. Les questions n'utilisent
+aucun des deux. Les notes du banc sont fictives. Il faut environ 7 Go libres pendant l'import (le
+fichier pèse 3 Go et il est copié), puis 3 Go.
+
+Compte > « Bancs d'essai » > « Modèle de rédaction (lot 4) ».
+
+- [ ] **26. Import.** « Importer Gemma 4 E2B pour comparer ». Attendu : « Import OK », puis la version.
+  Un fichier `.task` ou `.litertlm` est refusé : il faut un `.gguf`.
+- [ ] **27. Comparaison.** « Comparer les deux modèles », Sillon à l'écran. Attendu : un « Bilan » par
+  modèle. Capture de tout le journal.
+- [ ] **28. Tenue.** Noter si l'app se ferme, si le téléphone chauffe, ou s'il ralentit nettement.

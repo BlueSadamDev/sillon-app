@@ -507,10 +507,19 @@ export const t = {
   writerBench: {
     title: 'Banc d’essai : rédaction',
     intro:
-      'Importe le fichier du modèle (.gguf), puis lance la mesure : des tâches sur des notes fictives (un résumé, des tags, puis 9 questions posées de deux façons), avec le gardien de Sillon. La mesure dure environ une à deux minutes. Aucune vraie note n’est lue. Garde Sillon à l’écran pendant la mesure.',
+      'Compare les modèles importés sur les mêmes tâches : le résumé et les tags de quatre notes fictives. Garde Sillon à l’écran pendant la mesure (quelques minutes).',
     import: 'Importer le modèle de rédaction (.gguf)',
     none: 'Aucun modèle de rédaction importé pour l’instant.',
-    run: (size: string) => `Mesurer le modèle de rédaction (${size})`,
+    importCompared: 'Importer Gemma 4 E2B pour comparer (.gguf)',
+    comparedRefused: {
+      'not-gguf': 'Import refusé : ce fichier n’est pas un .gguf. Les fichiers .task et .litertlm ne marchent pas avec Sillon.',
+      'not-accepted': 'Import refusé : ce fichier n’est pas Gemma 4 E2B (nom ou taille différents).',
+      'no-space': 'Import refusé : pas assez de place libre sur le téléphone.',
+      unreadable: 'Import refusé : le fichier n’a pas pu être lu.',
+    },
+    runBoth: 'Comparer les deux modèles',
+    runOne: 'Mesurer le modèle importé',
+    removeCompared: (size: string) => `Supprimer Gemma 4 E2B (${size})`,
     coexist: 'Vérifier la cohabitation avec la recherche par le sens',
     remove: 'Supprimer le modèle de rédaction',
   },

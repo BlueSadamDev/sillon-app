@@ -1,10 +1,12 @@
 // Banc d'essai du lot 4 : les vraies consignes et le vrai gardien, sur des notes FICTIVES.
 // Chaque tâche dit si la réponse du modèle serait acceptée, et pourquoi sinon.
+import { ASK_NOTES } from './__fixtures__/ask-fr';
 import { FIXTURE_NOTES, type FixtureNote } from './__fixtures__/notes-fr';
 import { FIXTURE_QUESTIONS, type FixtureQuestion } from './__fixtures__/questions-fr';
 import { checkAnswer, checkSummary, checkTags, type Checked } from './guard';
 import { questionMessages, summaryMessages, tagsMessages } from './prompts';
 import type { Quote } from './insights';
+import { COMPARED_MODEL } from './settings';
 import type { ChatMessage } from './writer';
 
 export type BenchTask = {
@@ -37,6 +39,25 @@ export function benchTasks(): BenchTask[] {
       check: (a) => verdict(checkTags(a, []), (v) => `acceptés : ${v.map((t) => `#${t}`).join(' ')}`),
     },
   ];
+}
+
+/** Mêmes tâches pour chaque modèle comparé : résumé et tags de quatre notes fictives, de la courte à la longue. */
+export function compareTasks(): BenchTask[] {
+  return ['sommeil', 'cadeaux', 'maison', 'reunion'].flatMap((id) => {
+    const n = ASK_NOTES.find((x) => x.id === id)!;
+    return [
+      { label: `Résumé « ${n.title} »`, messages: summaryMessages(n), check: (a: string) => verdict(checkSummary(a), (v) => `${v.length} caractères`) },
+      { label: `Tags « ${n.title} »`, messages: tagsMessages(n), check: (a: string) => verdict(checkTags(a, []), (v) => v.map((x) => `#${x}`).join(' ')) },
+    ];
+  });
+}
+
+export function isComparedModel(file: { name: string; sizeBytes: number }): boolean {
+  return COMPARED_MODEL.namePattern.test(file.name) && file.sizeBytes >= COMPARED_MODEL.minBytes && file.sizeBytes <= COMPARED_MODEL.maxBytes;
+}
+
+export function knownComparedVersion(sha256: string): string | null {
+  return COMPARED_MODEL.known.find((k) => k.sha256 === sha256.trim().toLowerCase())?.name ?? null;
 }
 
 export type QuestionCase = {

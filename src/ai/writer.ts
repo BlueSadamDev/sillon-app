@@ -34,17 +34,24 @@ export async function loadWriter(modelUri: string): Promise<LoadedWriter> {
   return { ctx, loadMs: Date.now() - t0, description: ctx.model?.desc ?? '' };
 }
 
+/** Retire un éventuel bloc de réflexion de Gemma 4, même vide. */
+export function withoutThinking(text: string): string {
+  return text.replace(/<\|channel>[\s\S]*?<channel\|>/g, '').trim();
+}
+
 export async function generate(w: LoadedWriter, messages: ChatMessage[], maxTokens: number = WRITER_ENGINE.maxAnswerTokens): Promise<Generation> {
   const t0 = Date.now();
   const res = await w.ctx.completion({
     messages,
     jinja: true,
+    // Gemma 4 peut « réfléchir tout haut » avant de répondre : inutile ici, et très lent.
+    enable_thinking: false,
     n_predict: maxTokens,
     temperature: WRITER_ENGINE.temperature,
   });
   const tm = res.timings;
   return {
-    text: (res.content ?? res.text ?? '').trim(),
+    text: withoutThinking(res.content ?? res.text ?? ''),
     ms: Date.now() - t0,
     promptTokens: tm?.prompt_n ?? 0,
     answerTokens: tm?.predicted_n ?? 0,

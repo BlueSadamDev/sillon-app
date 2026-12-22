@@ -26,7 +26,7 @@ Version 0.4 (22 novembre 2026). Changements par rapport à la 0.3 (décisions du
 | Élément | Rôle | Technologie |
 | --- | --- | --- |
 | App Android | Saisie, lecture, recherche, IA, sauvegarde | Expo (React Native, TypeScript), SQLite local, rendu Markdown par react-native-marked, APK construit par GitHub Actions |
-| IA locale | Embeddings (recherche par le sens) et rédaction des insights | llama.rn ; modèle de rédaction Luth-LFM2 1.2B Q4_K_M (697 Mo, version française de LFM2 1.2B, retenue au lot 4 : environ 50 jetons par seconde sur le S21) ; modèle d'embeddings EmbeddingGemma 300M QAT Q8_0 (313 Mo, choisi au lot 0) |
+| IA locale | Embeddings (recherche par le sens) et rédaction des insights | llama.rn ; modèle de rédaction Luth-LFM2 1.2B Q4_K_M (697 Mo, version française de LFM2 1.2B, retenue au lot 4 : environ 50 jetons par seconde sur le Pixel 11) ; modèle d'embeddings EmbeddingGemma 300M QAT Q8_0 (313 Mo, choisi au lot 0) |
 | Sauvegarde | Copie chiffrée hors du téléphone | Fichier chiffré par l'app, écrit dans un **dossier pCloud choisi une fois** via le sélecteur de dossiers d'Android (l'app pCloud joue le rôle de « fournisseur de fichiers ») ; chiffrement par react-native-libsodium |
 | Synchronisation (lot 7) | Mêmes notes sur le téléphone et la tablette | Relais Node.js sur le mini PC (Minisforum Z83-F, sous Debian), joint uniquement par Tailscale ; notes en documents Yjs, messages chiffrés (XChaCha20-Poly1305) et signés (Ed25519) par les appareils ; voir `docs/ETUDE_SYNCHRONISATION.md` |
 
@@ -171,7 +171,7 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - **Confidentialité** : aucun SDK d'analytics, de suivi des plantages ni de publicité. APK de production sans permission Internet. Aucune vraie note dans le dépôt (public) : tests sur notes fictives uniquement. Pas de contenu de notes dans les logs.
 - **Sécurité** : notes dans la base locale de l'app (espace privé, chiffré par Android) ; app verrouillée ; sauvegarde toujours chiffrée ; un export en clair seulement sur demande explicite. **Sauvegarde automatique d'Android désactivée** (`android.allowBackup: false`) : sinon Android peut copier la base de Sillon, notes comprises, vers le compte Google, sans passer par Sillon ni par la permission Internet. Le build de production vérifie que l'APK la désactive bien.
 - **Performance** : ouverture en moins de 2 s, capture rapide immédiate, recherche par mots instantanée jusqu'à quelques milliers de notes.
-- **Téléphone** : Android 14 ou plus récent ; IA validée sur Samsung Galaxy S21 (8 Go).
+- **Téléphone** : Android 14 ou plus récent ; IA validée sur Samsung Galaxy S21 (8 Go) ; modèle de rédaction (lot 4) mesuré sur Pixel 11.
 - Les textes de l'app suivent la charte d'écriture du DESIGN.md.
 
 ## 7. Découpage en lots

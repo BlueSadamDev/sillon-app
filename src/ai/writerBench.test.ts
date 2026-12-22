@@ -1,6 +1,16 @@
 // Vérifications du banc de rédaction (réponses imaginées, aucun modèle).
 import { FIXTURE_QUESTIONS } from './__fixtures__/questions-fr';
-import { benchTasks, evaluateQuestion, evaluateQuotes, questionCases, questionMessagesFor } from './writerBench';
+import { EMBEDDING_MODEL, WRITER_MODEL } from './settings';
+import { withoutThinking } from './writer';
+import {
+  benchTasks,
+  compareTasks,
+  evaluateQuestion,
+  evaluateQuotes,
+  isComparedModel,
+  questionCases,
+  questionMessagesFor,
+} from './writerBench';
 
 const byLabel = (start: string) => benchTasks().find((t) => t.label.startsWith(start))!;
 
@@ -63,5 +73,25 @@ describe('banc de rédaction (lot 4)', () => {
     const none = cases.find((c) => c.answerIndex === null)!;
     expect(evaluateQuotes(none, []).ok).toBe(true);
     expect(evaluateQuotes(none, [{ noteId: 'autre', quote: 'Une phrase quelconque.' }])).toMatchObject({ ok: false, wrongLeads: 1 });
+  });
+});
+
+describe('comparaison avec Gemma 4', () => {
+  it('n’accepte que Gemma 4 E2B, jamais les fichiers des autres modèles de Sillon', () => {
+    for (const name of ['gemma-4-E2B-it-Q4_K_M.gguf', 'gemma-4-E2B_q4_0-it.gguf', 'Gemma4-e2b.GGUF'])
+      expect(isComparedModel({ name, sizeBytes: 3_106_738_272 })).toBe(true);
+    for (const name of [WRITER_MODEL.fileName, EMBEDDING_MODEL.fileName, 'gemma-4-E4B-it-Q4_K_M.gguf', 'gemma-4-E2B-it.litertlm'])
+      expect(isComparedModel({ name, sizeBytes: 3_106_738_272 })).toBe(false);
+    expect(isComparedModel({ name: 'gemma-4-E2B-it-mmproj.gguf', sizeBytes: 986_833_664 })).toBe(false);
+  });
+  it('donne huit tâches sur des notes fictives, et vérifie les réponses avec le gardien', () => {
+    const tasks = compareTasks();
+    expect(tasks).toHaveLength(8);
+    expect(tasks[0].check('').ok).toBe(false);
+    expect(tasks[1].check('sommeil, écrans').ok).toBe(true);
+  });
+  it('retire le bloc de réflexion de Gemma 4', () => {
+    expect(withoutThinking('<|channel>thought\n<channel|>Un résumé.')).toBe('Un résumé.');
+    expect(withoutThinking(' sommeil, café ')).toBe('sommeil, café');
   });
 });

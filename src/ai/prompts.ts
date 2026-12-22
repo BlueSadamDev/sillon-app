@@ -6,7 +6,8 @@ import type { ChatMessage } from './writer';
 export type Excerpt = { title: string; body: string };
 
 const SYSTEM =
-  'Tu es Sillon, un carnet de notes personnel. Tu écris en français, de façon sobre et brève, ' +
+  // Pas de nom ici : avec « Tu es Sillon », le modèle écrivait « Sillon a eu des nuits agitées ».
+  'Tu relis des notes personnelles. Tu écris en français, de façon sobre et brève, ' +
   'uniquement à partir du texte fourni, sans rien ajouter qui n’y figure pas.';
 
 const clip = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max).trimEnd()}…`);
