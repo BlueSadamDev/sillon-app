@@ -84,18 +84,26 @@ capture d'écran envoyée ici.**
   est toujours là (la sauvegarde passe en version 3 ; les anciennes restent lisibles).
 - [ ] **20. Mémoire.** Après avoir quitté l'écran, l'app reste fluide (le modèle est libéré).
 
-## Étape 4 : questions sur tes notes (onglet Insights)
+## Étape 4 : questions sur tes notes (onglet Insights), refaite
 
-Il faut le modèle de la recherche par le sens (notes déjà lues par Sillon) et le modèle de rédaction.
-Crée quelques **notes fictives** (par exemple : « Jardin : semer les tomates fin mars, repiquer en
-mai », « Budget : loyer 1 050 euros », « Sport : courir 21 km en avril »).
+La première version ne trouvait presque rien : elle ne lisait que le début de chaque note et dépendait
+du modèle de rédaction. Nouvelle méthode : les notes sont découpées en **passages** (jusqu'à la fin),
+cherchés par les **mots** et par le **sens**. Sillon montre le texte même des notes, rien n'est rédigé.
+Le modèle de rédaction ne sert plus aux questions.
 
-- [ ] **21. Réponse trouvée.** Onglet Insights, question « Quand repiquer les tomates ? » : la phrase
-  de la note s'affiche, avec « Dans « Jardin » → » qui ouvre la note.
-- [ ] **22. Sans réponse.** Question sans rapport (« Quelle est la capitale de l'Australie ? ») :
-  « Je ne sais pas : aucune de tes notes ne répond à cette question. » Rapide (le modèle n'est pas
-  appelé si aucune note n'est proche).
-- [ ] **23. Question proche mais sans réponse** (« Combien coûte l'électricité ? » avec la note Budget) :
-  « Je ne sais pas » ou aucune phrase inventée. Noter si une phrase fausse est affichée.
-- [ ] **24. Durée.** Noter le temps entre « Demander » et la réponse (attendu : 3 à 10 secondes).
-- [ ] **25. Modèle absent.** (facultatif) sans modèle de rédaction : message qui renvoie vers Essais.
+Mesure faite sur ordinateur avec les mêmes fichiers de modèle que le téléphone et des notes fictives
+(`src/ai/__fixtures__/ask-fr.ts`) :
+
+| Méthode | Bonnes réponses | Bons refus |
+|---|---|---|
+| Ancienne (note entière, puis Luth-LFM2) | 7 / 16 | 5 / 5 |
+| Nouvelle : bon passage affiché | 16 / 16 | 5 / 5 |
+| Nouvelle, questions non utilisées pour les réglages | 10 / 10 | 5 / 5 |
+
+- [ ] **21. Relecture.** Après la mise à jour, ouvrir Insights : « Sillon relit encore tes notes (x sur
+  y) » peut s'afficher. Garder l'app ouverte jusqu'à ce que la ligne disparaisse ; noter la durée.
+- [ ] **22. Les vins.** Reposer la question sur les vins : la liste doit s'afficher, avec le titre de la note.
+- [ ] **23. Autres questions.** En poser cinq dont la réponse est dans tes notes ; noter combien donnent
+  le bon passage. Toucher un passage ouvre sa note.
+- [ ] **24. Sans réponse.** « Quelle est la capitale de l'Australie ? » : « Je ne sais pas ».
+- [ ] **25. Durée.** Temps avant les passages, puis avant la phrase en gras (il n'y en a pas toujours).

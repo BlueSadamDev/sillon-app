@@ -205,9 +205,36 @@ export const INSIGHTS = {
   quoteMinChars: 3,
   /** Nombre de phrases trouvées au-delà duquel on arrête de chercher dans les autres notes. */
   maxQuotes: 2,
+} as const;
+
+/** Questions sur ses notes : découpage en passages et choix des plus proches. */
+export const PASSAGES = {
+  /** À augmenter si le découpage change : toutes les notes sont alors relues. */
+  splitVersion: 1,
+  /** Longueur maximale d'un passage, en caractères (il tient en entier dans la consigne du modèle). */
+  maxChars: 600,
+  /** Deux petits paragraphes voisins sont réunis jusqu'à cette longueur. */
+  joinChars: 350,
+  /** Passages montrés pour une question, et au plus par note. */
+  maxShown: 4,
+  maxPerNote: 2,
+  /** Un passage est montré s'il contient assez des mots de la question (de 0 à 1)… */
+  minWords: 0.5,
+  /** …ou s'il est assez proche par le sens (cosinus), un peu moins s'il contient aussi un des mots. */
+  minSense: 0.5,
+  minSenseWithWords: 0.42,
+  /** Un mot de la question ne suffit pas si le sens est vraiment éloigné. */
+  minSenseForWords: 0.3,
+  /** Poids des mots par rapport au sens, et note de sens supposée quand le vecteur n'est pas calculé. */
+  wordsWeight: 0.3,
+  unknownSense: 0.35,
   /**
-   * Seuil de proximité (cosinus) pour choisir les notes d'une question : plus bas que celui des notes
-   * liées, car une question est courte et le modèle écarte lui-même les notes sans réponse.
+   * Phrase mise en avant dans les passages trouvés : assez proche de la question, et nettement plus que
+   * la suivante (dans une liste où tout se vaut, aucune ligne n'est mise en avant).
    */
-  questionThreshold: 0.4,
+  lineMinSense: 0.5,
+  lineMargin: 0.03,
+  maxLines: 24,
+  /** Un passage nettement moins bon que le premier n'est pas montré. */
+  maxGap: 0.25,
 } as const;

@@ -65,6 +65,19 @@ const MIGRATIONS: string[] = [
   `
   ALTER TABLE notes ADD COLUMN summary TEXT;
   `,
+  // Version 7 : vecteurs des passages (lot 4, questions). Une ligne par note : les vecteurs de ses
+  // passages, à la suite. Mêmes règles que note_vectors : calculés, jamais sauvegardés.
+  `
+  CREATE TABLE passage_vectors (
+    note_id TEXT PRIMARY KEY NOT NULL,
+    model_id TEXT NOT NULL,
+    text_hash TEXT NOT NULL,
+    source_updated_at INTEGER NOT NULL,
+    dims INTEGER NOT NULL,
+    vector TEXT NOT NULL,
+    computed_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
