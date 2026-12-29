@@ -205,7 +205,13 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - **Lot 8 – Collaboration** (étude, section 11) : identités, espaces partagés avec leur propre clé, invitations, droits lecture / écriture appliqués par signature, présence, commentaires, règle IA, cadrage des données personnelles. Complément au cahier des charges à écrire avant le lot.
 - **Ordre retenu** (24 novembre 2026) : lots 7.0 et 7 juste après le lot 3, avant les lots 4, 4.1 et 5. Mini PC sous Debian ; sauvegarde pCloud faite par le téléphone (étude, section 13).
 - **Plus tard** : bases de données façon Notion, import de PDF, version sur ordinateur (elle se brancherait sur le relais du lot 7), appareil « jardinier » qui calcule l'IA pour les autres.
-- **Idée notée (29 décembre 2026), à préciser avant tout développement : journal confidentiel**, sur le modèle de l'application Day One. Des notes à part, chiffrées et protégées, que Sillon n'exploite jamais : ni IA (notes liées, recherche par le sens, questions, résumés, bilan), ni recherche par mots, ni accueil. À décider : déverrouillage propre ou celui de l'app, place dans la sauvegarde et dans la synchronisation, forme (entrées datées, photos), partage et export.
+- **Idée notée (29 décembre 2026), à planifier : journal confidentiel**, sur le modèle de l'application Day One. Décidé :
+  - des **entrées datées**, à part des notes ;
+  - un **mot de passe propre** au journal, distinct de celui de l'app ; entrées chiffrées sur le téléphone ;
+  - **incluses dans la sauvegarde**, toujours protégées (lisibles seulement avec le mot de passe du journal) ;
+  - une **recherche propre au journal**, utilisable une fois le journal ouvert ;
+  - **aucune IA**, et rien du journal ailleurs dans l'app (accueil, bilan, notes liées, recherche des notes, questions).
+  À préciser avant tout développement : oubli du mot de passe, délai de reverrouillage, photos, synchronisation avec la tablette, partage et export.
 - **Partage et collaboration** : remplacés par les lots 7 et 8 ci-dessus. L'option « dossier pCloud partagé » est abandonnée au profit du relais (étude, section 1).
 
 ## 8. Points ouverts et risques
