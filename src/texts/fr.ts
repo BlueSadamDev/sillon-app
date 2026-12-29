@@ -126,6 +126,21 @@ export const t = {
     open: (title: string) => `Ouvrir la note ${title}`,
     failed: 'Sillon n’a pas pu chercher cette fois. Réessaie dans un instant.',
   },
+  review: {
+    title: (sunday: string) => `Bilan du ${sunday.toLowerCase()}`,
+    echo: 'Ça fait écho',
+    echoText: 'Une note de cette semaine en rappelle une plus ancienne.',
+    open: 'Resté ouvert',
+    rediscover: 'À redécouvrir',
+    rediscoverText: 'Tu n’as pas touché à cette note depuis plus d’un mois.',
+    empty: 'Sillon n’a rien à te remettre sous les yeux pour l’instant. Le bilan se remplit quand tes notes ont au moins deux semaines.',
+    sense: {
+      reading: 'Sillon relit encore tes notes : les échos arriveront ensuite.',
+      absent: 'Pour repérer les échos entre tes notes, installe le modèle de la recherche par le sens.',
+    },
+    redo: 'Refaire le bilan',
+    failed: 'Sillon n’a pas pu préparer le bilan cette fois.',
+  },
   proposals: {
     title: 'Résumé et tags proposés',
     intro: 'Sillon lit cette note sur ton téléphone et te propose un résumé et des tags. Rien n’est changé sans ton accord.',

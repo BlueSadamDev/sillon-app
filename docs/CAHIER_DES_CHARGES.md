@@ -1,7 +1,8 @@
 # Cahier des charges – Sillon
 
 Nom de l'app : **Sillon** (application de notes personnelle avec IA locale).
-Version : 0.12 (21 décembre 2026). Changements par rapport à la 0.11 : modèle de rédaction Luth-LFM2 1.2B (lot 4, section 2).
+Version : 0.13 (29 décembre 2026). Changements par rapport à la 0.12 : questions et bilan de la semaine (lot 4, F5) sans texte rédigé par le modèle.
+Version 0.12 (21 décembre 2026). Changements par rapport à la 0.11 : modèle de rédaction Luth-LFM2 1.2B (lot 4, section 2).
 Version 0.11 (17 décembre 2026). Changements par rapport à la 0.10 : fin du lot 7.0 (section 7 : essais sur appareils reportés au début du lot 7), permission caméra limitée à l'appairage du lot 7 et app « Sillon (essai) » (section 3).
 Version 0.10 (24 novembre 2026). Changements par rapport à la 0.9 : précisions du lot 3 (F4 et F5 : recherche par le sens, notes liées, seuil réglable, notes longues).
 Version 0.9 (24 novembre 2026). Changements par rapport à la 0.8 : synchronisation entre le téléphone et une tablette Android par un relais sur le mini PC via Tailscale (lots 7.0, 7 et 7.1), collaboration à plusieurs (lot 8), d'après `docs/ETUDE_SYNCHRONISATION.md` ; destination de sauvegarde au choix (lot 2.2) ; clé de secours unique pour le coffre et la sauvegarde (lot 7) ; sauvegarde automatique d'Android désactivée (section 6).
@@ -95,8 +96,12 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 ### F5 – Insights (IA locale)
 - **Notes liées** : sous chaque note (mode lecture), au plus 5 notes parmi les plus proches par le sens, au-dessus du seuil choisi (lot 3).
 - **Résumé et tags proposés** pour une note, acceptés ou refusés par l'utilisateur.
-- **Questions sur ses notes** : réponse courte qui cite les notes utilisées ; « je ne sais pas » si rien ne répond.
-- **Bilan de la semaine** : thèmes qui reviennent, idées notées plusieurs fois, sujets laissés en plan, 2 ou 3 pistes pour la semaine suivante.
+- **Questions sur ses notes** : les passages des notes qui en parlent, montrés tels qu'ils sont écrits, avec un lien vers leur note ; « je ne sais pas » si rien ne répond.
+- **Bilan de la semaine** : ce qu'on n'aurait pas retrouvé seul, calculé par l'app, sans texte rédigé par le modèle :
+  - **Ça fait écho** : une note de la semaine proche par le sens d'une note intacte depuis au moins deux semaines (3 au plus) ;
+  - **Resté ouvert** : cases non cochées et questions des notes intactes depuis au moins deux semaines (5 au plus) ;
+  - **À redécouvrir** : une note intacte depuis au moins un mois, la même toute la semaine.
+  Chaque élément ouvre sa note ; les archives et la corbeille sont ignorées. Le bilan reste sur le téléphone, hors sauvegarde, et peut être refait à la demande.
 - **L'app prépare, le modèle formule** (repris d'Aube) : l'app choisit les notes concernées, compte les thèmes et repère les liens ; le modèle ne rédige qu'à partir de ce qu'on lui donne. Tout insight sans note source est refusé.
 - L'IA ne modifie jamais une note sans validation.
 
@@ -163,7 +168,7 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - 100 % local : le modèle tourne sur le téléphone, importé à la main (fichier vérifié par taille et empreinte SHA-256), jamais téléchargé par l'app.
 - Contexte limité (environ 4 096 jetons, soit environ 3 000 mots) : le modèle reçoit au plus 3 à 5 extraits choisis par l'app.
 - Tâches courtes et cadrées uniquement. Pas de synthèse libre de tout le carnet.
-- Embeddings calculés à l'enregistrement d'une note. Rédaction seulement quand l'utilisateur ouvre l'écran concerné ; le bilan de la semaine est généré à la première ouverture à partir du dimanche. Modèle chargé à la demande, puis libéré.
+- Embeddings calculés à l'enregistrement d'une note. Rédaction seulement quand l'utilisateur ouvre l'écran concerné ; le bilan de la semaine est préparé à la première ouverture à partir du dimanche. Modèle chargé à la demande, puis libéré.
 - Au lot 4, vérifier que le modèle de rédaction et le modèle d'embeddings peuvent servir dans la même session de l'app : llama.rn 0.12.9 garde la taille des vecteurs du premier modèle chargé (défaut corrigé dans llama.rn 0.13).
 
 ## 6. Exigences non fonctionnelles

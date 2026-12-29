@@ -1,4 +1,4 @@
-// Onglet Insights (lot 4) : questions posées à ses notes. Sillon montre les passages qui en parlent,
+// Onglet Insights (lot 4) : questions posées à ses notes, puis le bilan de la semaine. Sillon montre les passages qui en parlent,
 // tels qu'ils sont écrits, avec un lien vers leur note ; la phrase qui répond le mieux est en gras.
 import { router } from 'expo-router';
 import { Fragment, useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import { displayLines, type Step } from '@/ai/ask';
 import type { Found } from '@/ai/passages';
 import { useSemantic } from '@/ai/SemanticProvider';
 import { SectionLabel } from '@/components/notes';
+import { WeeklyReview } from '@/components/WeeklyReview';
 import { t } from '@/texts/fr';
 import { colors, font, radius, space, TOUCH, type } from '@/theme';
 
@@ -53,7 +54,13 @@ export default function Insights() {
 
         <TextInput
           value={question}
-          onChangeText={setQuestion}
+          onChangeText={(text) => {
+            setQuestion(text);
+            if (text === '') {
+              request.current++;
+              setState({ kind: 'idle' });
+            }
+          }}
           placeholder={s.placeholder}
           placeholderTextColor={colors.inkMuted}
           accessibilityLabel={s.title}
@@ -99,6 +106,7 @@ export default function Insights() {
             ))}
           </>
         )}
+        {state.kind === 'idle' && <WeeklyReview />}
       </ScrollView>
     </SafeAreaView>
   );

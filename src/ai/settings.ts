@@ -256,3 +256,22 @@ export const PASSAGES = {
   /** Un passage nettement moins bon que le premier n'est pas montré. */
   maxGap: 0.25,
 } as const;
+
+/** Bilan de la semaine : calculé par l'app, sans modèle de rédaction. */
+export const REVIEW = {
+  /** « Cette semaine » : les notes écrites ou modifiées depuis tant de jours. */
+  recentDays: 7,
+  /** « Ça fait écho » : l'ancienne note n'a pas bougé depuis tant de jours… */
+  echoOldDays: 14,
+  /** …et elle est au moins aussi proche (cosinus) : le seuil « Normale » des notes liées. */
+  echoMinSense: 0.55,
+  maxEchoes: 3,
+  /** « Resté ouvert » : cases non cochées et questions des notes intactes depuis tant de jours. */
+  openDays: 14,
+  maxOpen: 5,
+  maxOpenPerNote: 2,
+  /** En dessous, une ligne terminée par « ? » n'est pas considérée comme une question. */
+  minQuestionChars: 12,
+  /** « À redécouvrir » : une note intacte depuis tant de jours. */
+  rediscoverDays: 30,
+} as const;

@@ -9,6 +9,7 @@ import { onNotesChanged } from '@/db/events';
 import type { StoredVector, VectorProgress } from '@/db/vectorsRepo';
 
 import { askSteps, type Step } from './ask';
+import { type Loaded, loadReview } from './reviewStore';
 import { createLazyEngine } from './embedder';
 import {
   deleteEmbeddingModel,
@@ -62,6 +63,8 @@ type SemanticState = {
   search(query: string, alreadyFound: string[]): Promise<SemanticAnswer>;
   /** Question posée à ses notes : passages proches, par les mots (toujours) et par le sens (si le modèle est là). */
   ask(question: string, onStep: (step: Step) => void): Promise<void>;
+  /** Bilan de la semaine ; `redo` : le recalculer maintenant. Avec les titres des notes citées. */
+  review(redo?: boolean): Promise<Loaded & { titles: Map<string, string> }>;
   /** Notes dont les passages sont prêts pour les questions. */
   passageProgress: VectorProgress;
 };
@@ -217,6 +220,15 @@ export function SemanticProvider({ children }: { children: ReactNode }) {
     await askSteps(question, notes, loadVectors, engine.current, onStep);
   }, []);
 
+  const review = useCallback(async (redo = false) => {
+    const repo = await openNotes();
+    const [loaded, notes] = await Promise.all([
+      loadReview(repo, await openVectors(), engine.current !== null, Date.now(), redo),
+      repo.exportAll(),
+    ]);
+    return { ...loaded, titles: new Map(notes.map((n) => [n.id, n.title])) };
+  }, []);
+
   const noteSaved = useCallback(() => scheduleRef.current(), []);
 
   const setLevel = useCallback((next: ProximityLevel) => {
@@ -255,9 +267,10 @@ export function SemanticProvider({ children }: { children: ReactNode }) {
       related,
       search,
       ask,
+      review,
       passageProgress,
     }),
-    [modelStatus, modelSizeBytes, progress, failed, level, setLevel, importModel, removeModel, version, noteSaved, related, search, ask, passageProgress],
+    [modelStatus, modelSizeBytes, progress, failed, level, setLevel, importModel, removeModel, version, noteSaved, related, search, ask, review, passageProgress],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

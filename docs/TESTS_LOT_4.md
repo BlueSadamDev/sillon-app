@@ -134,3 +134,11 @@ ceux par le sens, et une ligne « Diagnostic v2 » (des nombres seulement).
 Résultat (29 décembre, APK 4d2b2c7) : **la question fonctionne sur le Pixel 11** (6 notes relues sur 6,
 bon passage, 2 s). Corrigé ensuite : la ligne des tags n'est plus mise en gras ; la ligne « Diagnostic »
 est retirée.
+
+## Étape 5 : bilan de la semaine (onglet Insights, sous la question)
+
+- [ ] **31. Bilan.** Il s'affiche sous le bouton « Demander », avec la date du dimanche.
+- [ ] **32. Liens.** Toucher un titre ouvre la bonne note.
+- [ ] **33. Resté ouvert.** Une case non cochée d'une note intacte depuis deux semaines apparaît ; la cocher puis revenir : elle disparaît.
+- [ ] **34. Refaire.** « Refaire le bilan » prend en compte les changements.
+- [ ] **35. Question.** Poser une question masque le bilan ; effacer la question le fait revenir.
