@@ -1,5 +1,6 @@
 // Contenu d'une sauvegarde, tel qu'il est chiffré. Version 2 (préparation au partage) : chaque note
 // porte son auteur et l'appareil de sa dernière modification, la sauvegarde porte l'auteur du compte.
+// Version 3 (lot 4) : chaque note porte en plus son résumé accepté (summary, ou null).
 // Version 1 (lot 2, avant le partage) : toujours relue ; ses notes n'ont ni auteur ni appareil (null).
 // Calcul pur, sans accès au téléphone.
 //
@@ -11,9 +12,9 @@
 import type { Note } from '@/notes/types';
 
 export const PAYLOAD_FORMAT = 'sillon-backup';
-export const PAYLOAD_VERSION = 2;
+export const PAYLOAD_VERSION = 3;
 /** Versions que l'app sait relire. */
-const READABLE_VERSIONS = [1, 2];
+const READABLE_VERSIONS = [1, 2, 3];
 
 export type BackupSettings = { lockDelayMin: number };
 
@@ -43,8 +44,8 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isNumOrNull = (v: unknown) => v === null || isNum(v);
 const isStrOrNull = (v: unknown) => v === null || typeof v === 'string';
 
-/** Note de version 1 : sans auteur ni appareil. */
-type NoteV1 = Omit<Note, 'authorId' | 'deviceId'>;
+/** Note de version 1 : sans auteur ni appareil (et sans résumé, comme la version 2). */
+type NoteV1 = Omit<Note, 'authorId' | 'deviceId' | 'summary'>;
 
 function isNoteV1(v: unknown): v is NoteV1 {
   if (typeof v !== 'object' || v === null) return false;
@@ -63,10 +64,15 @@ function isNoteV1(v: unknown): v is NoteV1 {
   );
 }
 
-function isNote(v: unknown): v is Note {
+/** Note de version 2 : avec auteur et appareil, sans résumé. */
+function isNoteV2(v: unknown): v is Omit<Note, 'summary'> {
   if (!isNoteV1(v)) return false;
   const n = v as Record<string, unknown>;
   return isStrOrNull(n.authorId) && isStrOrNull(n.deviceId);
+}
+
+function isNote(v: unknown): v is Note {
+  return isNoteV2(v) && isStrOrNull((v as Record<string, unknown>).summary);
 }
 
 /** Garde seulement les champs connus (un champ inconnu n'entre pas dans la base). */
@@ -83,6 +89,7 @@ function cleanNote(n: Note): Note {
     archivedAt: n.archivedAt,
     authorId: n.authorId,
     deviceId: n.deviceId,
+    summary: n.summary,
   };
 }
 
@@ -110,13 +117,18 @@ export function parsePayload(text: string): { ok: true; content: BackupContent }
     settings === null ||
     !isNum(settings.lockDelayMin) ||
     !Array.isArray(d.notes) ||
-    !d.notes.every(v1 ? isNoteV1 : isNote) ||
+    !d.notes.every(v1 ? isNoteV1 : d.version === 2 ? isNoteV2 : isNote) ||
     (!v1 && !isStrOrNull(d.authorId))
   ) {
     return { ok: false, problem: 'invalid' };
   }
   const notes = (d.notes as Note[]).map((n) =>
-    cleanNote(v1 ? { ...n, authorId: null, deviceId: null } : n),
+    cleanNote({
+      ...n,
+      authorId: v1 ? null : n.authorId,
+      deviceId: v1 ? null : n.deviceId,
+      summary: d.version === 3 ? n.summary : null,
+    }),
   );
   const ids = new Set(notes.map((n) => n.id));
   if (ids.size !== notes.length) return { ok: false, problem: 'invalid' };

@@ -25,4 +25,9 @@ export type Note = {
   authorId: string | null;
   /** Identifiant de l'appareil de la dernière modification (même remarque pour null). */
   deviceId: string | null;
+  /**
+   * Résumé proposé par l'IA et accepté par l'utilisateur (lot 4), ou null. Champ à part, jamais dans le
+   * texte de la note ; il fait partie de la sauvegarde.
+   */
+  summary: string | null;
 };

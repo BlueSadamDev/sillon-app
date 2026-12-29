@@ -19,6 +19,7 @@ function note(id: string, title: string, extra: Partial<Note> = {}): Note {
     archivedAt: null,
     authorId: null,
     deviceId: null,
+    summary: null,
     ...extra,
   };
 }

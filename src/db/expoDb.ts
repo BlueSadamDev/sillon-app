@@ -27,6 +27,7 @@ function wrap(sqlite: SQLiteDatabase): Db {
 let ready: Promise<NotesRepo> | null = null;
 let openedDb: Db | null = null;
 let vectors: Promise<VectorsRepo> | null = null;
+let passages: Promise<VectorsRepo> | null = null;
 
 /** Ouvre la base (une seule fois), la met à jour si besoin et renvoie l'accès aux notes. */
 export function openNotes(): Promise<NotesRepo> {
@@ -52,4 +53,10 @@ export function openNotes(): Promise<NotesRepo> {
 export function openVectors(): Promise<VectorsRepo> {
   vectors ??= openNotes().then(() => createVectorsRepo(openedDb!, { now: () => Date.now() }));
   return vectors;
+}
+
+/** Accès aux vecteurs des passages (lot 4, questions), dans la même base. */
+export function openPassageVectors(): Promise<VectorsRepo> {
+  passages ??= openNotes().then(() => createVectorsRepo(openedDb!, { now: () => Date.now() }, 'passage_vectors'));
+  return passages;
 }

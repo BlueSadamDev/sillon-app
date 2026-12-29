@@ -12,6 +12,7 @@ export default function Benches() {
       <BenchButton label={t.benches.crypto} onPress={() => router.push('/essai-chiffrement')} />
       <BenchButton label={t.benches.markdown} onPress={() => router.push('/essai-markdown')} />
       <BenchButton label={t.benches.embeddings} onPress={() => router.push('/essai-embeddings')} />
+      <BenchButton label={t.benches.writer} onPress={() => router.push('/essai-redaction')} />
       <BenchButton label={t.benches.yjs} onPress={() => router.push('/essai-yjs')} />
       <BenchButton label={t.benches.sodium} onPress={() => router.push('/essai-libsodium')} />
       {NETWORK_BENCHES && <BenchButton label={t.benches.relay} onPress={() => router.push('/essai-relais')} />}

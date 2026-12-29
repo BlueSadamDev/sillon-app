@@ -16,6 +16,8 @@ type Deps = {
   engine: EmbeddingEngine;
   modelId: string;
   dimension: number;
+  /** Textes à calculer pour une note : la note entière par défaut, ou ses passages (vecteurs rangés à la suite). */
+  textsOf?: (note: { title: string; body: string }) => string[];
   sleep?: (ms: number) => Promise<void>;
   onProgress?: (p: VectorProgress) => void;
   batchSize?: number;
@@ -35,6 +37,7 @@ export function createIndexer({
   engine,
   modelId,
   dimension,
+  textsOf = (note) => [documentText(note)],
   sleep = wait,
   onProgress,
   batchSize = INDEXING.batchSize,
@@ -55,8 +58,8 @@ export function createIndexer({
       if (batch.length === 0) return failed.size > 0 ? 'failed' : 'done';
       for (const note of batch.slice(0, batchSize)) {
         if (stopRequested) return 'stopped';
-        const text = documentText(note);
-        const hash = textHash(text);
+        const texts = textsOf(note);
+        const hash = textHash(texts.join('\u0000'));
         if (note.knownHash === hash) {
           await vectors.confirm(note.id, note.updatedAt);
           continue;
@@ -66,15 +69,19 @@ export function createIndexer({
           await vectors.save(note.id, { modelId, textHash: hash, sourceUpdatedAt: note.updatedAt, vector: [] });
           continue;
         }
-        let vector: ArrayLike<number>;
+        const vector: number[] = [];
         try {
-          vector = await engine.embed(text);
+          for (const text of texts) {
+            if (stopRequested) return 'stopped';
+            const part = await engine.embed(text);
+            // Garde-fou (défaut de llama.rn 0.12.9) : un vecteur de mauvaise taille n'est jamais rangé.
+            if (!isValidVector(part, dimension)) return 'failed';
+            for (let i = 0; i < part.length; i++) vector.push(part[i]);
+          }
         } catch {
           failed.add(note.id);
           continue;
         }
-        // Garde-fou (défaut de llama.rn 0.12.9) : un vecteur de mauvaise taille n'est jamais rangé.
-        if (!isValidVector(vector, dimension)) return 'failed';
         await vectors.save(note.id, { modelId, textHash: hash, sourceUpdatedAt: note.updatedAt, vector });
       }
       onProgress?.(await vectors.progress(modelId));

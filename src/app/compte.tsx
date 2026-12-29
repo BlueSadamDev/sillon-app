@@ -1,11 +1,12 @@
 // Compte (DESIGN.md, « Écrans du lot 1 », n° 9) : Sécurité, Sauvegarde (lot 2), Données.
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAccount } from '@/account/AccountProvider';
 import { useSemantic } from '@/ai/SemanticProvider';
+import { installedWriter } from '@/ai/writerModel';
 import { useBackup } from '@/backup/BackupProvider';
 import { LOCK_DELAYS_MIN } from '@/account/settings';
 import { BackHeader } from '@/components/BackHeader';
@@ -23,6 +24,8 @@ export default function AccountScreen() {
   const account = useAccount();
   const backup = useBackup();
   const semantic = useSemantic();
+  const [writerReady, setWriterReady] = useState(false);
+  useFocusEffect(useCallback(() => setWriterReady(installedWriter() !== null), []));
   const toast = useToast();
   const a = t.accountScreen;
   const [exporting, setExporting] = useState(false);
@@ -190,6 +193,17 @@ export default function AccountScreen() {
             <Pressable accessibilityRole="button" onPress={() => router.push('/modele')} style={styles.row}>
               <Text style={[type.rowTitle, styles.grow]}>
                 {semantic.modelStatus === 'ready' ? t.semantic.accountReady : t.semantic.accountAbsent}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.group}>
+          <SectionLabel>{t.writer.title}</SectionLabel>
+          <View style={styles.card}>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/modele-redaction')} style={styles.row}>
+              <Text style={[type.rowTitle, styles.grow]}>
+                {writerReady ? t.semantic.accountReady : t.semantic.accountAbsent}
               </Text>
             </Pressable>
           </View>

@@ -149,3 +149,129 @@ export const SEMANTIC_SEARCH = {
   /** Pause de frappe avant de calculer le vecteur de la recherche (ms). */
   typingPauseMs: 500,
 } as const;
+
+// ——— Lot 4 : modèle de rédaction (insights) ———
+
+/**
+ * Modèle de rédaction retenu au lot 4 (mesuré sur le Pixel 11) : Luth-LFM2 1.2B, une
+ * version de LFM2 1.2B affinée pour le français, quantification Q4_K_M. Seul ce fichier est accepté
+ * (taille, puis empreinte SHA-256).
+ */
+export const WRITER_MODEL = {
+  /** Identifiant rangé avec chaque insight : changer de modèle invalide les anciens. */
+  id: 'luth-lfm2-1.2b-q4_k_m',
+  label: 'Luth-LFM2 1.2B',
+  fileName: 'Luth-LFM2-1.2B.Q4_K_M.gguf',
+  sha256: '9ca9c9a4f53ec05855434061a65f541e1336a47fa7fdc38a2215b6a6e4e7d18d',
+  sizeBytes: 730_895_296,
+} as const;
+
+/**
+ * Modèle comparé à Luth au banc d'essai seulement (jamais utilisé par les écrans) : Gemma 4 E2B, environ
+ * 3 Go. Le nom du fichier est contrôlé à l'import ; l'empreinte dit si c'est une version connue.
+ */
+export const COMPARED_MODEL = {
+  label: 'Gemma 4 E2B',
+  namePattern: /gemma-?4.*e2b.*\.gguf$/i,
+  /** Environ 2 à 5,5 Go : écarte le fichier d'images (mmproj, 1 Go) et les autres tailles. */
+  minBytes: 2_000_000_000,
+  maxBytes: 5_500_000_000,
+  known: [
+    { name: 'Q4_K_M (unsloth)', sha256: '740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8' },
+    { name: 'Q4_0 QAT (Google)', sha256: 'fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634' },
+  ],
+} as const;
+
+/** Fichier (à côté des modèles) qui garde le résultat de la vérification du modèle de rédaction. */
+export const WRITER_MODEL_RECORD = 'writer-model.json';
+
+/** Paramètres du moteur llama.rn pour la rédaction. */
+export const WRITER_ENGINE = {
+  /** Contexte (consigne + extraits + réponse), en jetons : environ 3 000 mots. */
+  contextTokens: 4096,
+  batchTokens: 512,
+  threads: 4,
+  gpuLayers: 0,
+  /** Peu de fantaisie : le modèle doit s'en tenir aux extraits. */
+  temperature: 0.2,
+  /** Longueur maximale d'une réponse, en jetons. */
+  maxAnswerTokens: 200,
+  /** Le modèle est libéré après ce temps sans rien à rédiger (ms). */
+  releaseAfterMs: 30_000,
+} as const;
+
+/** Ce que l'app donne au modèle et ce qu'elle accepte en retour (le « gardien », CLAUDE.md). */
+export const INSIGHTS = {
+  /** Extraits donnés au modèle pour une question (3 à 5 selon les règles de l'IA). */
+  maxExcerpts: 4,
+  /** Longueur d'un extrait, en caractères. */
+  excerptChars: 700,
+  /** Longueur de la note donnée pour un résumé ou des tags, en caractères. */
+  noteChars: 2500,
+  /** Résumé : longueur acceptée. Au-delà, il est coupé à la dernière phrase entière ; trop court = refusé. */
+  summaryMinChars: 20,
+  summaryMaxChars: 320,
+  /** Tags proposés : nombre maximal et longueur maximale (celle des tags de l'app). */
+  maxTags: 3,
+  /** Réponse à une question : longueur maximale acceptée. */
+  answerMaxChars: 450,
+  /** Nouvelles tentatives quand le gardien refuse la réponse du modèle. */
+  retries: 1,
+  /** Phrase recopiée d'un extrait (réponse à une question) : longueur minimale en caractères. */
+  quoteMinChars: 3,
+  /** Nombre de phrases trouvées au-delà duquel on arrête de chercher dans les autres notes. */
+  maxQuotes: 2,
+} as const;
+
+/** Questions sur ses notes : découpage en passages et choix des plus proches. */
+export const PASSAGES = {
+  /** À augmenter si le découpage change : toutes les notes sont alors relues. */
+  splitVersion: 1,
+  /** Longueur maximale d'un passage, en caractères (il tient en entier dans la consigne du modèle). */
+  maxChars: 600,
+  /** Deux petits paragraphes voisins sont réunis jusqu'à cette longueur. */
+  joinChars: 350,
+  /** Passages montrés pour une question, et au plus par note. */
+  maxShown: 4,
+  maxPerNote: 2,
+  /** Un passage est montré s'il contient assez des mots de la question (de 0 à 1)… */
+  minWords: 0.5,
+  /** …ou s'il est assez proche par le sens (cosinus), un peu moins s'il contient aussi un des mots. */
+  minSense: 0.5,
+  minSenseWithWords: 0.42,
+  /** Un mot de la question ne suffit pas si le sens est vraiment éloigné. */
+  minSenseForWords: 0.3,
+  /** Poids des mots par rapport au sens, et note de sens supposée quand le vecteur n'est pas calculé. */
+  wordsWeight: 0.3,
+  unknownSense: 0.35,
+  /**
+   * Phrase mise en avant dans les passages trouvés : assez proche de la question, et nettement plus que
+   * la suivante (dans une liste où tout se vaut, aucune ligne n'est mise en avant).
+   */
+  lineMinSense: 0.5,
+  /** Au-delà, la recherche par le sens est abandonnée pour cette question (ms). */
+  senseTimeoutMs: 20_000,
+  lineMargin: 0.03,
+  maxLines: 24,
+  /** Un passage nettement moins bon que le premier n'est pas montré. */
+  maxGap: 0.25,
+} as const;
+
+/** Bilan de la semaine : calculé par l'app, sans modèle de rédaction. */
+export const REVIEW = {
+  /** « Cette semaine » : les notes écrites ou modifiées depuis tant de jours. */
+  recentDays: 7,
+  /** « Ça fait écho » : l'ancienne note n'a pas bougé depuis tant de jours… */
+  echoOldDays: 14,
+  /** …et elle est au moins aussi proche (cosinus) : le seuil « Normale » des notes liées. */
+  echoMinSense: 0.55,
+  maxEchoes: 3,
+  /** « Resté ouvert » : cases non cochées et questions des notes intactes depuis tant de jours. */
+  openDays: 14,
+  maxOpen: 5,
+  maxOpenPerNote: 2,
+  /** En dessous, une ligne terminée par « ? » n'est pas considérée comme une question. */
+  minQuestionChars: 12,
+  /** « À redécouvrir » : une note intacte depuis tant de jours. */
+  rediscoverDays: 30,
+} as const;

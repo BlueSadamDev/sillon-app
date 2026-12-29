@@ -1,7 +1,9 @@
 # Cahier des charges – Sillon
 
 Nom de l'app : **Sillon** (application de notes personnelle avec IA locale).
-Version : 0.11 (17 décembre 2026). Changements par rapport à la 0.10 : fin du lot 7.0 (section 7 : essais sur appareils reportés au début du lot 7), permission caméra limitée à l'appairage du lot 7 et app « Sillon (essai) » (section 3).
+Version : 0.13 (29 décembre 2026). Changements par rapport à la 0.12 : questions et bilan de la semaine (lot 4, F5) sans texte rédigé par le modèle.
+Version 0.12 (21 décembre 2026). Changements par rapport à la 0.11 : modèle de rédaction Luth-LFM2 1.2B (lot 4, section 2).
+Version 0.11 (17 décembre 2026). Changements par rapport à la 0.10 : fin du lot 7.0 (section 7 : essais sur appareils reportés au début du lot 7), permission caméra limitée à l'appairage du lot 7 et app « Sillon (essai) » (section 3).
 Version 0.10 (24 novembre 2026). Changements par rapport à la 0.9 : précisions du lot 3 (F4 et F5 : recherche par le sens, notes liées, seuil réglable, notes longues).
 Version 0.9 (24 novembre 2026). Changements par rapport à la 0.8 : synchronisation entre le téléphone et une tablette Android par un relais sur le mini PC via Tailscale (lots 7.0, 7 et 7.1), collaboration à plusieurs (lot 8), d'après `docs/ETUDE_SYNCHRONISATION.md` ; destination de sauvegarde au choix (lot 2.2) ; clé de secours unique pour le coffre et la sauvegarde (lot 7) ; sauvegarde automatique d'Android désactivée (section 6).
 Version 0.8 (24 novembre 2026). Changements par rapport à la 0.7 : accès au dossier pCloud déclaré perdu seulement après plusieurs essais espacés (F7), choix du lot 2.1 pour le partage simple (F10).
@@ -25,7 +27,7 @@ Version 0.4 (22 novembre 2026). Changements par rapport à la 0.3 (décisions du
 | Élément | Rôle | Technologie |
 | --- | --- | --- |
 | App Android | Saisie, lecture, recherche, IA, sauvegarde | Expo (React Native, TypeScript), SQLite local, rendu Markdown par react-native-marked, APK construit par GitHub Actions |
-| IA locale | Embeddings (recherche par le sens) et rédaction des insights | llama.rn ; modèle de rédaction LFM2.5 1.2B (validé sur Aube) ; modèle d'embeddings EmbeddingGemma 300M QAT Q8_0 (313 Mo, choisi au lot 0) |
+| IA locale | Embeddings (recherche par le sens) et rédaction des insights | llama.rn ; modèle de rédaction Luth-LFM2 1.2B Q4_K_M (697 Mo, version française de LFM2 1.2B, retenue au lot 4 : environ 50 jetons par seconde sur le Pixel 11) ; modèle d'embeddings EmbeddingGemma 300M QAT Q8_0 (313 Mo, choisi au lot 0) |
 | Sauvegarde | Copie chiffrée hors du téléphone | Fichier chiffré par l'app, écrit dans un **dossier pCloud choisi une fois** via le sélecteur de dossiers d'Android (l'app pCloud joue le rôle de « fournisseur de fichiers ») ; chiffrement par react-native-libsodium |
 | Synchronisation (lot 7) | Mêmes notes sur le téléphone et la tablette | Relais Node.js sur le mini PC (Minisforum Z83-F, sous Debian), joint uniquement par Tailscale ; notes en documents Yjs, messages chiffrés (XChaCha20-Poly1305) et signés (Ed25519) par les appareils ; voir `docs/ETUDE_SYNCHRONISATION.md` |
 
@@ -94,8 +96,12 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 ### F5 – Insights (IA locale)
 - **Notes liées** : sous chaque note (mode lecture), au plus 5 notes parmi les plus proches par le sens, au-dessus du seuil choisi (lot 3).
 - **Résumé et tags proposés** pour une note, acceptés ou refusés par l'utilisateur.
-- **Questions sur ses notes** : réponse courte qui cite les notes utilisées ; « je ne sais pas » si rien ne répond.
-- **Bilan de la semaine** : thèmes qui reviennent, idées notées plusieurs fois, sujets laissés en plan, 2 ou 3 pistes pour la semaine suivante.
+- **Questions sur ses notes** : les passages des notes qui en parlent, montrés tels qu'ils sont écrits, avec un lien vers leur note ; « je ne sais pas » si rien ne répond.
+- **Bilan de la semaine** : ce qu'on n'aurait pas retrouvé seul, calculé par l'app, sans texte rédigé par le modèle :
+  - **Ça fait écho** : une note de la semaine proche par le sens d'une note intacte depuis au moins deux semaines (3 au plus) ;
+  - **Resté ouvert** : cases non cochées et questions des notes intactes depuis au moins deux semaines (5 au plus) ;
+  - **À redécouvrir** : une note intacte depuis au moins un mois, la même toute la semaine.
+  Chaque élément ouvre sa note ; les archives et la corbeille sont ignorées. Le bilan reste sur le téléphone, hors sauvegarde, et peut être refait à la demande.
 - **L'app prépare, le modèle formule** (repris d'Aube) : l'app choisit les notes concernées, compte les thèmes et repère les liens ; le modèle ne rédige qu'à partir de ce qu'on lui donne. Tout insight sans note source est refusé.
 - L'IA ne modifie jamais une note sans validation.
 
@@ -162,7 +168,7 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - 100 % local : le modèle tourne sur le téléphone, importé à la main (fichier vérifié par taille et empreinte SHA-256), jamais téléchargé par l'app.
 - Contexte limité (environ 4 096 jetons, soit environ 3 000 mots) : le modèle reçoit au plus 3 à 5 extraits choisis par l'app.
 - Tâches courtes et cadrées uniquement. Pas de synthèse libre de tout le carnet.
-- Embeddings calculés à l'enregistrement d'une note. Rédaction seulement quand l'utilisateur ouvre l'écran concerné ; le bilan de la semaine est généré à la première ouverture à partir du dimanche. Modèle chargé à la demande, puis libéré.
+- Embeddings calculés à l'enregistrement d'une note. Rédaction seulement quand l'utilisateur ouvre l'écran concerné ; le bilan de la semaine est préparé à la première ouverture à partir du dimanche. Modèle chargé à la demande, puis libéré.
 - Au lot 4, vérifier que le modèle de rédaction et le modèle d'embeddings peuvent servir dans la même session de l'app : llama.rn 0.12.9 garde la taille des vecteurs du premier modèle chargé (défaut corrigé dans llama.rn 0.13).
 
 ## 6. Exigences non fonctionnelles
@@ -170,7 +176,7 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - **Confidentialité** : aucun SDK d'analytics, de suivi des plantages ni de publicité. APK de production sans permission Internet. Aucune vraie note dans le dépôt (public) : tests sur notes fictives uniquement. Pas de contenu de notes dans les logs.
 - **Sécurité** : notes dans la base locale de l'app (espace privé, chiffré par Android) ; app verrouillée ; sauvegarde toujours chiffrée ; un export en clair seulement sur demande explicite. **Sauvegarde automatique d'Android désactivée** (`android.allowBackup: false`) : sinon Android peut copier la base de Sillon, notes comprises, vers le compte Google, sans passer par Sillon ni par la permission Internet. Le build de production vérifie que l'APK la désactive bien.
 - **Performance** : ouverture en moins de 2 s, capture rapide immédiate, recherche par mots instantanée jusqu'à quelques milliers de notes.
-- **Téléphone** : Android 14 ou plus récent ; IA validée sur Samsung Galaxy S21 (8 Go).
+- **Téléphone** : Android 14 ou plus récent ; IA validée sur Samsung Galaxy S21 (8 Go) ; modèle de rédaction (lot 4) mesuré sur Pixel 11.
 - Les textes de l'app suivent la charte d'écriture du DESIGN.md.
 
 ## 7. Découpage en lots
@@ -198,7 +204,15 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - **Lot 7.1 – Écran tablette** : affichage en deux colonnes (liste à gauche, note à droite).
 - **Lot 8 – Collaboration** (étude, section 11) : identités, espaces partagés avec leur propre clé, invitations, droits lecture / écriture appliqués par signature, présence, commentaires, règle IA, cadrage des données personnelles. Complément au cahier des charges à écrire avant le lot.
 - **Ordre retenu** (24 novembre 2026) : lots 7.0 et 7 juste après le lot 3, avant les lots 4, 4.1 et 5. Mini PC sous Debian ; sauvegarde pCloud faite par le téléphone (étude, section 13).
+- **Ordre revu** (29 décembre 2026) : après le lot 4, le **lot 6** (dictée vocale), puis le **journal confidentiel** (voir « Plus tard »). Les autres lots restent à replacer.
 - **Plus tard** : bases de données façon Notion, import de PDF, version sur ordinateur (elle se brancherait sur le relais du lot 7), appareil « jardinier » qui calcule l'IA pour les autres.
+- **Journal confidentiel** (idée du 29 décembre 2026, à faire après le lot 6), sur le modèle de l'application Day One. Décidé :
+  - des **entrées datées**, à part des notes ;
+  - un **mot de passe propre** au journal, distinct de celui de l'app ; entrées chiffrées sur le téléphone ;
+  - **incluses dans la sauvegarde**, toujours protégées (lisibles seulement avec le mot de passe du journal) ;
+  - une **recherche propre au journal**, utilisable une fois le journal ouvert ;
+  - **aucune IA**, et rien du journal ailleurs dans l'app (accueil, bilan, notes liées, recherche des notes, questions).
+  À préciser avant tout développement : oubli du mot de passe, délai de reverrouillage, photos, synchronisation avec la tablette, partage et export.
 - **Partage et collaboration** : remplacés par les lots 7 et 8 ci-dessus. L'option « dossier pCloud partagé » est abandonnée au profit du relais (étude, section 1).
 
 ## 8. Points ouverts et risques
