@@ -97,6 +97,18 @@ export function isEmptyReview(r: Review): boolean {
   return r.echoes.length === 0 && r.open.length === 0 && r.rediscover === null;
 }
 
+/** Ce que la carte d'accueil annonce : le plus parlant du bilan, ou null s'il est vide. */
+export type Headline =
+  | { kind: 'echo'; recentId: string; oldId: string }
+  | { kind: 'open'; count: number }
+  | { kind: 'rediscover'; noteId: string };
+
+export function headline(r: Review): Headline | null {
+  if (r.echoes.length > 0) return { kind: 'echo', ...r.echoes[0] };
+  if (r.open.length > 0) return { kind: 'open', count: r.open.length };
+  return r.rediscover !== null ? { kind: 'rediscover', noteId: r.rediscover } : null;
+}
+
 /** Retire ce qui n'est plus vrai depuis le calcul : note supprimée ou archivée, case cochée, ligne effacée. */
 export function stillTrue(review: Review, notes: Note[]): Review {
   const alive = new Map(notes.filter((n) => n.deletedAt === null && n.archivedAt === null).map((n) => [n.id, n]));

@@ -142,3 +142,9 @@ est retirée.
 - [ ] **33. Resté ouvert.** Une case non cochée d'une note intacte depuis deux semaines apparaît ; la cocher puis revenir : elle disparaît.
 - [ ] **34. Refaire.** « Refaire le bilan » prend en compte les changements.
 - [ ] **35. Question.** Poser une question masque le bilan ; effacer la question le fait revenir.
+
+## Étape 6 : carte d'accueil et écran du modèle de rédaction
+
+- [ ] **36. Carte.** L'accueil annonce le bilan (« Voir le bilan → » ouvre Insights) ; sans bilan, le texte d'attente.
+- [ ] **37. Compte.** « Résumés et tags » indique « Modèle installé » ; l'écran s'ouvre.
+- [ ] **38. Suppression et réimport** (facultatif) : supprimer le modèle, puis le réimporter depuis cet écran.

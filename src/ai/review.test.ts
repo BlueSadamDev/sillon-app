@@ -5,7 +5,7 @@ import { memoryDb } from '@/db/testing/nodeDb';
 import { createVectorsRepo } from '@/db/vectorsRepo';
 import type { Note } from '@/notes/types';
 
-import { buildReview, openLines, openText, stillTrue, weekKey } from './review';
+import { buildReview, headline, openLines, openText, stillTrue, weekKey } from './review';
 import { loadReview } from './reviewStore';
 import { EMBEDDING_MODEL, REVIEW } from './settings';
 
@@ -89,6 +89,17 @@ describe('ça fait écho et à redécouvrir', () => {
     const r = buildReview(before, new Map(), NOW);
     const after = [note('a', 0, '- [x] filtres'), note('b', 40, 'Note b.', { deletedAt: NOW })];
     expect(stillTrue(r, after)).toMatchObject({ open: [], rediscover: null });
+  });
+});
+
+describe('carte de l’accueil', () => {
+  const r = { week: '2026-12-27', echoes: [], open: [], rediscover: null };
+  it('annonce un écho avant le reste, et rien si le bilan est vide', () => {
+    expect(headline(r)).toBeNull();
+    expect(headline({ ...r, rediscover: 'a' })).toEqual({ kind: 'rediscover', noteId: 'a' });
+    const open = [{ noteId: 'b', line: '- [ ] un', kind: 'task' as const }];
+    expect(headline({ ...r, open, rediscover: 'a' })).toEqual({ kind: 'open', count: 1 });
+    expect(headline({ ...r, open, echoes: [{ recentId: 'c', oldId: 'd' }] })).toMatchObject({ kind: 'echo' });
   });
 });
 

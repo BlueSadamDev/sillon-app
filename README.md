@@ -4,13 +4,17 @@ Application Android personnelle de prise de notes en Markdown. Une IA locale en 
 Tout se passe sur le téléphone : seule une sauvegarde chiffrée sort, dans un dossier pCloud.
 Référence : [docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md).
 
-## État actuel : lot 3 (recherche par le sens), testé
+## État actuel : lot 4 (insights), en cours de test
 
-Tests sur le téléphone : [docs/TESTS_LOT_3.md](docs/TESTS_LOT_3.md).
+Tests sur le téléphone : [docs/TESTS_LOT_4.md](docs/TESTS_LOT_4.md). Rapport : [docs/RAPPORT_LOT_4.md](docs/RAPPORT_LOT_4.md).
 
 - Compte local créé au premier lancement (seule l'empreinte du mot de passe est gardée, dans le coffre
   sécurisé du téléphone), déverrouillage par empreinte digitale ou mot de passe, délai de verrouillage réglable.
-- Accueil : capture rapide, notes épinglées et récentes, emplacement du « Sillon de la semaine » (lot 4).
+- Accueil : capture rapide, notes épinglées et récentes, carte « Le sillon de la semaine » (lot 4).
+- Insights (lot 4) : questions sur ses notes (les passages qui en parlent) et bilan de la semaine (échos,
+  resté ouvert, à redécouvrir).
+- Résumé et tags proposés (lot 4) : menu « … » d'une note. Modèle Luth-LFM2 1.2B (fichier
+  `Luth-LFM2-1.2B.Q4_K_M.gguf`, environ 697 Mo), à importer dans Compte > Résumés et tags.
 - Éditeur Markdown (barre d'outils, mode lecture, enregistrement automatique et bouton « Enregistrer », liens `[[ ]]`, tags `#mot`).
 - Confort d'écriture (lot 1.1) : « Enregistrer » au-dessus du clavier, « Lire » / « Écrire » en haut ; cases à
   cocher touchables en mode lecture ; « Copier tout le texte » (menu « … ») ; « + » avec un champ vide ouvre

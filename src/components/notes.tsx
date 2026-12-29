@@ -8,7 +8,7 @@ import { excerpt } from '@/notes/search';
 import type { Note } from '@/notes/types';
 import { shortDate } from '@/texts/dates';
 import { t } from '@/texts/fr';
-import { colors, radius, space, TOUCH, type } from '@/theme';
+import { colors, font, radius, space, TOUCH, type } from '@/theme';
 
 export function SectionLabel({ children }: { children: string }) {
   return (
@@ -65,11 +65,16 @@ export function QuickCapture({
 }
 
 /** Carte d'insight : la seule carte foncée de l'écran, réservée à l'IA. */
-export function InsightCard({ text }: { text: string }) {
+export function InsightCard({ text, onPress }: { text: string; onPress?: () => void }) {
   return (
     <View style={styles.insight}>
       <Text style={type.insightLabel}>{t.home.insightLabel}</Text>
       <Text style={type.insight}>{text}</Text>
+      {onPress && (
+        <Pressable accessibilityRole="link" onPress={onPress} style={styles.insightLink}>
+          <Text style={styles.insightLinkText}>{t.home.insightLink}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -125,6 +130,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  insightLink: { minHeight: TOUCH, justifyContent: 'center' },
+  insightLinkText: { ...font('bold'), fontSize: 14, color: colors.onInkAccent },
   insight: { backgroundColor: colors.ink, borderRadius: radius.insight, padding: 20, gap: 10 },
   pinned: {
     flex: 1,

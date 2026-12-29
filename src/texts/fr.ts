@@ -17,6 +17,13 @@ export const t = {
     captureButton: 'Enregistrer la note',
     insightLabel: 'Le sillon de la semaine',
     insightWaiting: 'Sillon repérera ici les idées qui reviennent dans tes notes.',
+    insightLink: 'Voir le bilan →',
+    insight: {
+      echo: (recent: string, old: string) => `«\u00a0${recent}\u00a0» rappelle «\u00a0${old}\u00a0», une note plus ancienne.`,
+      open: (n: number) =>
+        n === 1 ? 'Une chose est restée ouverte dans tes notes.' : `${n}\u00a0choses sont restées ouvertes dans tes notes.`,
+      rediscover: (title: string) => `Et si tu relisais «\u00a0${title}\u00a0»\u00a0?`,
+    },
     pinned: 'Épinglées',
     recent: 'Récentes',
     empty: 'Ton carnet est vide pour l’instant. Écris une première idée juste au-dessus.',
@@ -141,11 +148,24 @@ export const t = {
     redo: 'Refaire le bilan',
     failed: 'Sillon n’a pas pu préparer le bilan cette fois.',
   },
+  writer: {
+    // Écran du modèle de rédaction (Compte)
+    title: 'Résumés et tags',
+    intro:
+      'Sillon propose un résumé et des tags grâce à un modèle installé sur ce téléphone. Rien ne sort du téléphone.',
+    absent: (file: string) =>
+      `Le modèle n’est pas encore installé. Copie le fichier ${file} sur le téléphone, puis importe-le ici.`,
+    checking: 'Sillon vérifie le fichier, cela prend une minute environ…',
+    noSpace: 'Il n’y a pas assez de place sur le téléphone. Libère environ 1\u00a0Go, puis réessaie.',
+    installedToast: 'Modèle installé. Ouvre une note, puis son menu, pour demander un résumé.',
+    usage: 'Dans une note, ouvre le menu puis «\u00a0Résumé et tags proposés\u00a0».',
+    removeText: 'Les résumés et tags proposés s’arrêteront. Tes notes et les résumés gardés ne sont pas touchés.',
+  },
   proposals: {
     title: 'Résumé et tags proposés',
     intro: 'Sillon lit cette note sur ton téléphone et te propose un résumé et des tags. Rien n’est changé sans ton accord.',
-    absent: 'Pour écrire des résumés, Sillon a besoin du modèle de rédaction. Il s’installe depuis Essais, « Modèle de rédaction ».',
-    absentAction: 'Ouvrir Essais',
+    absent: 'Pour écrire des résumés, Sillon a besoin du modèle de rédaction. Installe-le une fois, puis reviens ici.',
+    absentAction: 'Ouvrir l’écran du modèle',
     empty: 'Cette note est vide : il n’y a rien à résumer.',
     working: 'Sillon lit ta note…',
     summaryTitle: 'Résumé',

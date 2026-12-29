@@ -114,7 +114,7 @@ export default function ProposalsScreen() {
         {state.kind === 'absent' && (
           <View style={styles.card}>
             <Text style={type.secondary}>{s.absent}</Text>
-            <Action label={s.absentAction} onPress={() => router.push('/essais')} />
+            <Action label={s.absentAction} onPress={() => router.push('/modele-redaction')} />
           </View>
         )}
 

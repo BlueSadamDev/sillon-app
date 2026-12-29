@@ -7,9 +7,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAccount } from '@/account/AccountProvider';
 import { BackupBadge } from '@/backup/ui/BackupBadge';
 import { BackupProblem } from '@/backup/ui/BackupProblem';
+import { HomeInsight } from '@/components/HomeInsight';
 import { SwipeableRow } from '@/components/SwipeableRow';
 import { useToast } from '@/components/Toast';
-import { InsightCard, NoteRow, PinnedCard, QuickCapture, SectionLabel } from '@/components/notes';
+import { NoteRow, PinnedCard, QuickCapture, SectionLabel } from '@/components/notes';
 import { notesChanged } from '@/db/events';
 import { openNotes } from '@/db/expoDb';
 import { useCaptureDraft } from '@/db/useCaptureDraft';
@@ -83,7 +84,7 @@ export default function Home() {
         </View>
 
         <BackupProblem />
-        <InsightCard text={t.home.insightWaiting} />
+        <HomeInsight />
         <QuickCapture value={draft.text} onChangeText={draft.change} onSubmit={capture} />
 
         {data.pinned.length > 0 && (
