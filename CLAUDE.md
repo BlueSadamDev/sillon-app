@@ -14,6 +14,7 @@
   - `src/db/` : base de données locale (SQLite) ;
   - `src/account/` : compte local, mot de passe, déverrouillage ;
   - `src/backup/` : chiffrement, écriture dans le dossier pCloud, rotation, restauration ;
+  - `src/dictation/` : dictée vocale locale (lot 6) ;
   - `src/share/` : partage simple d'une note (lot 2.1) : texte, fichier Markdown, PDF ;
   - `src/ai/` : IA locale (lot 3 et suivants) : modèles, embeddings, insights, gardien des réponses ;
   - `src/components/` : composants d'interface réutilisables ;
@@ -86,7 +87,7 @@ Tout texte affiché passe par `src/texts/` et respecte la charte des textes de D
 
 ## Dépendances
 - Pour ajouter un module Expo : `npx expo install <nom>`, jamais `npm install`.
-- Modules prévus (à ajouter seulement quand le lot en a besoin, avec validation) : `expo-sqlite`, `expo-secure-store`, `expo-local-authentication`, `expo-dev-client`, `expo-build-properties`, `expo-file-system` (accès au dossier pCloud), `expo-document-picker` (import du modèle, restauration), `expo-background-task` + `expo-task-manager` (sauvegarde quotidienne), `jest-expo`, une bibliothèque de rendu Markdown et une de chiffrement (choisies au lot 0), `llama.rn` (lot 3), `expo-clipboard` (lot 1.1), `expo-sharing` et `expo-print` (lot 2.1), `whisper.rn` (lot 6, avec la permission micro).
+- Modules prévus (à ajouter seulement quand le lot en a besoin, avec validation) : `expo-sqlite`, `expo-secure-store`, `expo-local-authentication`, `expo-dev-client`, `expo-build-properties`, `expo-file-system` (accès au dossier pCloud), `expo-document-picker` (import du modèle, restauration), `expo-background-task` + `expo-task-manager` (sauvegarde quotidienne), `jest-expo`, une bibliothèque de rendu Markdown et une de chiffrement (choisies au lot 0), `llama.rn` (lot 3), `expo-clipboard` (lot 1.1), `expo-sharing` et `expo-print` (lot 2.1), `whisper.rn` et `expo-audio` (lot 6, avec la permission micro).
 - Ne jamais ajouter manuellement `expo-modules-core` ni `expo-modules-autolinking` dans `package.json`. Lancer `npx expo install --fix` si nécessaire.
 - **Dependabot** : ne jamais fusionner une PR Dependabot qui touche les dépendances npm. À la place : `npx expo install --check`, puis `npx expo install --fix` sur une branche dédiée, et fermer la PR avec une explication. Les PR sur les actions GitHub peuvent être fusionnées après un build réussi.
 

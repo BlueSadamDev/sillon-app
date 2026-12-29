@@ -21,11 +21,11 @@ function modelsDir(): Directory {
   return dir;
 }
 
-export function listModels(): StoredModel[] {
+export function listModels(extension = '.gguf'): StoredModel[] {
   try {
     return modelsDir()
       .list()
-      .filter((e): e is File => e instanceof File && e.name.toLowerCase().endsWith('.gguf'))
+      .filter((e): e is File => e instanceof File && e.name.toLowerCase().endsWith(extension))
       .map((f) => ({ name: f.name, uri: f.uri, sizeBytes: f.size ?? 0 }))
       .sort((a, b) => a.sizeBytes - b.sizeBytes);
   } catch {
@@ -42,12 +42,15 @@ function deleteQuietly(file: File): void {
 }
 
 /** `accept` : contrôle du nom et de la taille, avant toute copie à côté des modèles déjà installés. */
-export async function importModel(accept?: (file: { name: string; sizeBytes: number }) => boolean): Promise<ImportResult> {
+export async function importModel(
+  accept?: (file: { name: string; sizeBytes: number }) => boolean,
+  extension = '.gguf',
+): Promise<ImportResult> {
   const picked = await DocumentPicker.getDocumentAsync({ type: '*/*', multiple: false, copyToCacheDirectory: true });
   if (picked.canceled || picked.assets.length === 0) return { kind: 'canceled' };
   const asset = picked.assets[0];
   const temp = new File(asset.uri);
-  if (!asset.name.toLowerCase().endsWith('.gguf')) {
+  if (!asset.name.toLowerCase().endsWith(extension)) {
     deleteQuietly(temp);
     return { kind: 'refused', reason: 'not-gguf' };
   }
