@@ -148,3 +148,6 @@ est retirée.
 - [ ] **36. Carte.** L'accueil annonce le bilan (« Voir le bilan → » ouvre Insights) ; sans bilan, le texte d'attente.
 - [ ] **37. Compte.** « Résumés et tags » indique « Modèle installé » ; l'écran s'ouvre.
 - [ ] **38. Suppression et réimport** (facultatif) : supprimer le modèle, puis le réimporter depuis cet écran.
+
+Résultat des étapes 5 et 6 (29 décembre, APK 5a8020f) : « c'est bon » sur le Pixel 11 (retour global,
+sans détail point par point ; le point 38, facultatif, n'est pas rapporté).

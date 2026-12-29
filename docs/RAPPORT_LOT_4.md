@@ -1,7 +1,6 @@
 # Rapport du lot 4 – Insights
 
-État au 29 décembre 2026 : fonctions construites ; bilan de la semaine, carte d'accueil et écran du modèle
-de rédaction **à tester sur le Pixel 11** ([TESTS_LOT_4.md](TESTS_LOT_4.md)). Ce rapport ne contient que
+État au 29 décembre 2026 : **lot 4 construit et validé sur le Pixel 11** ([TESTS_LOT_4.md](TESTS_LOT_4.md)). Ce rapport ne contient que
 des mesures sur notes fictives.
 
 ## Ce que fait le lot

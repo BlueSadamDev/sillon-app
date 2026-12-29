@@ -4,7 +4,7 @@ Application Android personnelle de prise de notes en Markdown. Une IA locale en 
 Tout se passe sur le téléphone : seule une sauvegarde chiffrée sort, dans un dossier pCloud.
 Référence : [docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md).
 
-## État actuel : lot 4 (insights), en cours de test
+## État actuel : lot 4 (insights), testé
 
 Tests sur le téléphone : [docs/TESTS_LOT_4.md](docs/TESTS_LOT_4.md). Rapport : [docs/RAPPORT_LOT_4.md](docs/RAPPORT_LOT_4.md).
 
