@@ -204,8 +204,9 @@ L'APK de production **n'a pas la permission Internet** : l'app écrit le fichier
 - **Lot 7.1 – Écran tablette** : affichage en deux colonnes (liste à gauche, note à droite).
 - **Lot 8 – Collaboration** (étude, section 11) : identités, espaces partagés avec leur propre clé, invitations, droits lecture / écriture appliqués par signature, présence, commentaires, règle IA, cadrage des données personnelles. Complément au cahier des charges à écrire avant le lot.
 - **Ordre retenu** (24 novembre 2026) : lots 7.0 et 7 juste après le lot 3, avant les lots 4, 4.1 et 5. Mini PC sous Debian ; sauvegarde pCloud faite par le téléphone (étude, section 13).
+- **Ordre revu** (29 décembre 2026) : après le lot 4, le **lot 6** (dictée vocale), puis le **journal confidentiel** (voir « Plus tard »). Les autres lots restent à replacer.
 - **Plus tard** : bases de données façon Notion, import de PDF, version sur ordinateur (elle se brancherait sur le relais du lot 7), appareil « jardinier » qui calcule l'IA pour les autres.
-- **Idée notée (29 décembre 2026), à planifier : journal confidentiel**, sur le modèle de l'application Day One. Décidé :
+- **Journal confidentiel** (idée du 29 décembre 2026, à faire après le lot 6), sur le modèle de l'application Day One. Décidé :
   - des **entrées datées**, à part des notes ;
   - un **mot de passe propre** au journal, distinct de celui de l'app ; entrées chiffrées sur le téléphone ;
   - **incluses dans la sauvegarde**, toujours protégées (lisibles seulement avec le mot de passe du journal) ;
