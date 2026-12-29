@@ -30,9 +30,6 @@ export type Step = {
   sense: Sense;
   /** Phrase à mettre en gras, calculée en dernier. */
   highlight: { noteId: string; index: number; line: string } | null;
-  /** Pour la ligne de diagnostic : des nombres seulement, jamais le texte des notes. */
-  notes: number;
-  read: number;
 };
 
 /** Abandonne après `ms` : un moteur qui ne répond pas ne doit pas laisser l'écran muet. */
@@ -56,26 +53,22 @@ export async function askSteps(
   timeoutMs: number = PASSAGES.senseTimeoutMs,
 ): Promise<void> {
   const words = findPassages(question, notes);
-  const base = { found: words, highlight: null, notes: notes.length, read: 0 };
+  const base = { found: words, highlight: null };
   onStep({ ...base, sense: engine ? 'running' : 'absent' });
   if (!engine) return;
-  let read = 0;
   try {
     const sense = await within(
-      loadVectors().then((vectors) => {
-        read = vectors.size;
-        return askNotes(question, notes, vectors, engine);
-      }),
+      loadVectors().then((vectors) => askNotes(question, notes, vectors, engine)),
       timeoutMs,
     );
-    if (sense === 'slow') return onStep({ ...base, read, sense: 'slow' });
-    if (!sense.queryVector) return onStep({ ...base, read, sense: 'failed' });
-    const step: Step = { ...base, found: sense.found, read, sense: 'ok' };
+    if (sense === 'slow') return onStep({ ...base, sense: 'slow' });
+    if (!sense.queryVector) return onStep({ ...base, sense: 'failed' });
+    const step: Step = { ...base, found: sense.found, sense: 'ok' };
     onStep(step);
     const highlight = await within(bestLine(sense.queryVector, sense.found, engine), timeoutMs).catch(() => null);
     if (highlight && highlight !== 'slow') onStep({ ...step, highlight });
   } catch {
-    onStep({ ...base, read, sense: 'failed' });
+    onStep({ ...base, sense: 'failed' });
   }
 }
 
@@ -87,13 +80,19 @@ export function linesOf(text: string): string[] {
     .filter((l) => l !== '');
 }
 
+/** Une ligne faite seulement de tags (#mot) ne répond à rien : jamais mise en avant. */
+const TAGS_ONLY = /^(?:#[\p{L}\p{N}_-]+[\s,]*)+$/u;
+
 /** La phrase qui répond nettement mieux que les autres, ou null. */
 export async function bestLine(
   queryVector: ArrayLike<number>,
   found: Found[],
   engine: EmbeddingEngine,
 ): Promise<{ noteId: string; index: number; line: string } | null> {
-  const lines = found.flatMap((p) => linesOf(p.text).map((line) => ({ p, line }))).slice(0, PASSAGES.maxLines);
+  const lines = found
+    .flatMap((p) => linesOf(p.text).map((line) => ({ p, line })))
+    .filter(({ line }) => !TAGS_ONLY.test(line))
+    .slice(0, PASSAGES.maxLines);
   if (lines.length < 2) return null;
   const scored = [];
   for (const { p, line } of lines) {

@@ -118,7 +118,7 @@ describe('recherche en trois temps', () => {
 
   it('montre d’abord les résultats par les mots, puis ceux par le sens', async () => {
     const steps = await run(fakeEngine());
-    expect(steps[0]).toMatchObject({ sense: 'running', notes: ASK_NOTES.length });
+    expect(steps[0]).toMatchObject({ sense: 'running' });
     expect(steps[0].found[0].noteId).toBe('salon');
     expect(steps[1].sense).toBe('ok');
   });
@@ -150,6 +150,11 @@ describe('phrase mise en avant', () => {
   it('ne met rien en avant dans une liste où tout se vaut, ni si rien n’est proche', async () => {
     expect(await bestLine([1, 0], passage('- Chinon\n- Morgon'), engine({ Chinon: 0.6, Morgon: 0.59 }))).toBeNull();
     expect(await bestLine([1, 0], passage('- Chinon\n- Morgon'), engine({ Chinon: 0.4, Morgon: 0.1 }))).toBeNull();
+  });
+  it('ne met jamais en avant une ligne de tags', async () => {
+    const text = '- Chinon\n- Morgon\n#vins #cépages';
+    expect(await bestLine([1, 0], passage(text), engine({ '#vins': 0.9, Chinon: 0.6, Morgon: 0.59 }))).toBeNull();
+    expect((await bestLine([1, 0], passage(text), engine({ '#vins': 0.9, Chinon: 0.8, Morgon: 0.5 })))?.line).toBe('- Chinon');
   });
   it('affiche le passage sans signes Markdown', () => {
     expect(displayLines('- **Chinon** rouge\n1. Semer. Repiquer.', 'Repiquer.')).toEqual([

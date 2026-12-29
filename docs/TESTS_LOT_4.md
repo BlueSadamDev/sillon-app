@@ -130,3 +130,7 @@ ceux par le sens, et une ligne « Diagnostic v2 » (des nombres seulement).
 - [ ] **29. Ouverture.** Insights, taper une question, « Demander » : le bouton passe à « Recherche… »
   ou des passages s'affichent.
 - [ ] **30. Diagnostic.** Capture de la ligne « Diagnostic v2 » (elle ne contient aucun texte de note).
+
+Résultat (29 décembre, APK 4d2b2c7) : **la question fonctionne sur le Pixel 11** (6 notes relues sur 6,
+bon passage, 2 s). Corrigé ensuite : la ligne des tags n'est plus mise en gras ; la ligne « Diagnostic »
+est retirée.

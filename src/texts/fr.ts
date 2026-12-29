@@ -117,8 +117,6 @@ export const t = {
       slow: 'La recherche par le sens met trop de temps : voici seulement les notes qui contiennent tes mots.',
       failed: 'La recherche par le sens n’a pas fonctionné : voici seulement les notes qui contiennent tes mots.',
     },
-    diagnostic: (notes: number, read: number, sense: string, found: number, seconds: number) =>
-      `Diagnostic v2 : ${notes} notes, ${read} relues, sens ${sense}, ${found} passages, ${seconds} s`,
     absentSense: 'Pour trouver aussi les notes écrites avec d’autres mots, installe le modèle de la recherche par le sens.',
     absentAction: 'Ouvrir l’écran du modèle',
     reading: (done: number, total: number) =>

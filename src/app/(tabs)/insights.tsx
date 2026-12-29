@@ -17,7 +17,7 @@ type State =
   | { kind: 'idle' }
   | { kind: 'working' }
   | { kind: 'failed' }
-  | { kind: 'ready'; step: Step; seconds: number };
+  | { kind: 'ready'; step: Step };
 
 export default function Insights() {
   const s = t.ask;
@@ -30,12 +30,11 @@ export default function Insights() {
   async function submit() {
     if (blocked) return;
     const id = ++request.current;
-    const start = Date.now();
     Keyboard.dismiss();
     setState({ kind: 'working' });
     try {
       await ask(question, (step) => {
-        if (id === request.current) setState({ kind: 'ready', step, seconds: Math.round((Date.now() - start) / 1000) });
+        if (id === request.current) setState({ kind: 'ready', step });
       });
     } catch {
       if (id === request.current) setState({ kind: 'failed' });
@@ -99,11 +98,6 @@ export default function Insights() {
               <PassageCard key={`${p.noteId}-${p.index}`} passage={p} highlight={step.highlight} />
             ))}
           </>
-        )}
-        {state.kind === 'ready' && (
-          <Text style={type.small}>
-            {s.diagnostic(state.step.notes, state.step.read, state.step.sense, state.step.found.length, state.seconds)}
-          </Text>
         )}
       </ScrollView>
     </SafeAreaView>
