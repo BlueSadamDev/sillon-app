@@ -8,7 +8,7 @@ import { openNotes, openPassageVectors, openVectors } from '@/db/expoDb';
 import { onNotesChanged } from '@/db/events';
 import type { StoredVector, VectorProgress } from '@/db/vectorsRepo';
 
-import { askNotes, bestLine } from './ask';
+import { askSteps, type Step } from './ask';
 import { createLazyEngine } from './embedder';
 import {
   deleteEmbeddingModel,
@@ -19,7 +19,7 @@ import {
 } from './embeddingModel';
 import { createIndexer, type Indexer, isValidVector } from './indexer';
 import { queryText } from './noteText';
-import { type Found, passageTexts, splitVectors } from './passages';
+import { passageTexts, splitVectors } from './passages';
 import { relatedNotes, semanticResults } from './semantic';
 import {
   DEFAULT_PROXIMITY_LEVEL,
@@ -38,12 +38,6 @@ export type ModelStatus = 'absent' | 'ready';
 
 /** Résultat d'une demande : prêt, modèle absent, ou vecteur pas encore calculé. */
 export type SemanticAnswer = { kind: 'absent' } | { kind: 'pending' } | { kind: 'ready'; notes: Ranked[] };
-
-/** Passages trouvés pour une question. `highlight` : la phrase à mettre en avant, calculée juste après. */
-export type QuestionAnswer = {
-  found: Found[];
-  highlight: Promise<{ noteId: string; index: number; line: string } | null>;
-};
 
 /** Passages : autre modèle de sens ou autre découpage = tout est recalculé. */
 const PASSAGE_MODEL_ID = `${EMBEDDING_MODEL.id}/passages-${PASSAGES.splitVersion}`;
@@ -67,7 +61,7 @@ type SemanticState = {
   related(noteId: string): Promise<SemanticAnswer>;
   search(query: string, alreadyFound: string[]): Promise<SemanticAnswer>;
   /** Question posée à ses notes : passages proches, par les mots (toujours) et par le sens (si le modèle est là). */
-  ask(question: string): Promise<QuestionAnswer>;
+  ask(question: string, onStep: (step: Step) => void): Promise<void>;
   /** Notes dont les passages sont prêts pour les questions. */
   passageProgress: VectorProgress;
 };
@@ -134,7 +128,7 @@ export function SemanticProvider({ children }: { children: ReactNode }) {
       if (!alive) return;
       setFailed(outcome === 'failed');
       setProgress(await vectors.progress(EMBEDDING_MODEL.id));
-      if (outcome !== 'done') return;
+      if (outcome === 'stopped') return;
 
       // Ensuite les passages des notes, pour les questions.
       const passages = await openPassageVectors();
@@ -214,14 +208,13 @@ export function SemanticProvider({ children }: { children: ReactNode }) {
     [modelUri, loadAll, threshold],
   );
 
-  const ask = useCallback(async (question: string): Promise<QuestionAnswer> => {
-    const lazy = engine.current;
-    const [repo, stored] = await Promise.all([openNotes(), openPassageVectors()]);
-    const [notes, rows] = await Promise.all([repo.all(), lazy ? stored.all(PASSAGE_MODEL_ID) : []]);
-    const vectors = new Map(rows.map((r) => [r.id, splitVectors(r.vector, EMBEDDING_MODEL.dimension)]));
-    const { found, queryVector } = await askNotes(question, notes, vectors, lazy);
-    const highlight = lazy && queryVector ? bestLine(queryVector, found, lazy).catch(() => null) : Promise.resolve(null);
-    return { found, highlight };
+  const ask = useCallback(async (question: string, onStep: (step: Step) => void): Promise<void> => {
+    const notes = await (await openNotes()).all();
+    const loadVectors = async () => {
+      const rows = await (await openPassageVectors()).all(PASSAGE_MODEL_ID);
+      return new Map(rows.map((r) => [r.id, splitVectors(r.vector, EMBEDDING_MODEL.dimension)]));
+    };
+    await askSteps(question, notes, loadVectors, engine.current, onStep);
   }, []);
 
   const noteSaved = useCallback(() => scheduleRef.current(), []);

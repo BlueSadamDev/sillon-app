@@ -6,7 +6,7 @@ import { memoryDb } from '@/db/testing/nodeDb';
 import { createVectorsRepo } from '@/db/vectorsRepo';
 
 import { ASK_NOTES } from './__fixtures__/ask-fr';
-import { askNotes, bestLine, displayLines } from './ask';
+import { askNotes, askSteps, bestLine, displayLines, type Step } from './ask';
 import { createIndexer } from './indexer';
 import { findPassages, passageTexts, questionWords, splitPassages, splitVectors } from './passages';
 import { NOTE_TEXT, PASSAGES } from './settings';
@@ -106,6 +106,32 @@ describe('parcours complet, de la note enregistrée à la réponse', () => {
     await p.indexer.run();
     await p.notes.wipe();
     expect(await p.db.all('SELECT * FROM passage_vectors')).toEqual([]);
+  });
+});
+
+describe('recherche en trois temps', () => {
+  const run = async (engine: Parameters<typeof askSteps>[3], timeoutMs = 1000) => {
+    const steps: Step[] = [];
+    await askSteps('Quels vins ?', ASK_NOTES, async () => new Map(), engine, (s) => steps.push(s), timeoutMs);
+    return steps;
+  };
+
+  it('montre d’abord les résultats par les mots, puis ceux par le sens', async () => {
+    const steps = await run(fakeEngine());
+    expect(steps[0]).toMatchObject({ sense: 'running', notes: ASK_NOTES.length });
+    expect(steps[0].found[0].noteId).toBe('salon');
+    expect(steps[1].sense).toBe('ok');
+  });
+  it('garde les résultats par les mots si le modèle ne répond jamais, échoue ou manque', async () => {
+    for (const [engine, sense] of [
+      [{ embed: () => new Promise<number[]>(() => undefined) }, 'slow'],
+      [{ embed: async () => Promise.reject(new Error('simulé')) }, 'failed'],
+      [null, 'absent'],
+    ] as const) {
+      const last = (await run(engine, 20)).at(-1)!;
+      expect(last.sense).toBe(sense);
+      expect(last.found[0].noteId).toBe('salon');
+    }
   });
 });
 

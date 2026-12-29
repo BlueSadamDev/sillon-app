@@ -5,19 +5,19 @@ import { Fragment, useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { displayLines } from '@/ai/ask';
+import { displayLines, type Step } from '@/ai/ask';
 import type { Found } from '@/ai/passages';
 import { useSemantic } from '@/ai/SemanticProvider';
 import { SectionLabel } from '@/components/notes';
 import { t } from '@/texts/fr';
 import { colors, font, radius, space, TOUCH, type } from '@/theme';
 
-type Highlight = { noteId: string; index: number; line: string };
+type Highlight = NonNullable<Step['highlight']>;
 type State =
   | { kind: 'idle' }
   | { kind: 'working' }
   | { kind: 'failed' }
-  | { kind: 'ready'; found: Found[]; highlight: Highlight | null };
+  | { kind: 'ready'; step: Step; seconds: number };
 
 export default function Insights() {
   const s = t.ask;
@@ -25,24 +25,24 @@ export default function Insights() {
   const [question, setQuestion] = useState('');
   const [state, setState] = useState<State>({ kind: 'idle' });
   const request = useRef(0);
-  const blocked = state.kind === 'working' || question.trim() === '';
+  const blocked = question.trim() === '';
 
   async function submit() {
     if (blocked) return;
     const id = ++request.current;
+    const start = Date.now();
     Keyboard.dismiss();
     setState({ kind: 'working' });
     try {
-      const { found, highlight } = await ask(question);
-      if (id !== request.current) return;
-      setState({ kind: 'ready', found, highlight: null });
-      // Les passages sont déjà affichés ; la phrase en gras arrive juste après.
-      const line = await highlight;
-      if (line && id === request.current) setState({ kind: 'ready', found, highlight: line });
+      await ask(question, (step) => {
+        if (id === request.current) setState({ kind: 'ready', step, seconds: Math.round((Date.now() - start) / 1000) });
+      });
     } catch {
       if (id === request.current) setState({ kind: 'failed' });
     }
   }
+
+  const step = state.kind === 'ready' ? state.step : null;
 
   return (
     <SafeAreaView style={styles.fill} edges={['top']}>
@@ -67,7 +67,7 @@ export default function Insights() {
           disabled={blocked}
           onPress={() => void submit()}
           style={({ pressed }) => [styles.button, (pressed || blocked) && styles.dim]}>
-          <Text style={styles.buttonText}>{s.ask}</Text>
+          <Text style={styles.buttonText}>{state.kind === 'working' || step?.sense === 'running' ? s.asking : s.ask}</Text>
         </Pressable>
 
         {modelStatus === 'absent' && (
@@ -84,18 +84,26 @@ export default function Insights() {
 
         {state.kind === 'working' && <Text style={type.secondary}>{s.working}</Text>}
         {state.kind === 'failed' && <Text style={type.secondary}>{s.failed}</Text>}
-        {state.kind === 'ready' && state.found.length === 0 && (
+        {step && step.sense !== 'ok' && step.sense !== 'absent' && (
+          <Text style={type.secondary}>{s.sense[step.sense]}</Text>
+        )}
+        {step && step.found.length === 0 && step.sense !== 'running' && (
           <View style={styles.card}>
             <Text style={type.rowTitle}>{s.unknown}</Text>
           </View>
         )}
-        {state.kind === 'ready' && state.found.length > 0 && (
+        {step && step.found.length > 0 && (
           <>
-            <SectionLabel>{s.found(state.found.length)}</SectionLabel>
-            {state.found.map((p) => (
-              <PassageCard key={`${p.noteId}-${p.index}`} passage={p} highlight={state.highlight} />
+            <SectionLabel>{s.found(step.found.length)}</SectionLabel>
+            {step.found.map((p) => (
+              <PassageCard key={`${p.noteId}-${p.index}`} passage={p} highlight={step.highlight} />
             ))}
           </>
+        )}
+        {state.kind === 'ready' && (
+          <Text style={type.small}>
+            {s.diagnostic(state.step.notes, state.step.read, state.step.sense, state.step.found.length, state.seconds)}
+          </Text>
         )}
       </ScrollView>
     </SafeAreaView>

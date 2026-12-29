@@ -121,3 +121,12 @@ Compte > « Bancs d'essai » > « Modèle de rédaction (lot 4) ».
 - [ ] **27. Comparaison.** « Comparer les deux modèles », Sillon à l'écran. Attendu : un « Bilan » par
   modèle. Capture de tout le journal.
 - [ ] **28. Tenue.** Noter si l'app se ferme, si le téléphone chauffe, ou s'il ralentit nettement.
+
+## Questions : « il ne se passe rien » (29 décembre)
+
+Cause non identifiée. L'écran Insights montre maintenant les résultats par les mots tout de suite, puis
+ceux par le sens, et une ligne « Diagnostic v2 » (des nombres seulement).
+
+- [ ] **29. Ouverture.** Insights, taper une question, « Demander » : le bouton passe à « Recherche… »
+  ou des passages s'affichent.
+- [ ] **30. Diagnostic.** Capture de la ligne « Diagnostic v2 » (elle ne contient aucun texte de note).

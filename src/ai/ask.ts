@@ -22,6 +22,63 @@ export async function askNotes(
   return { found: findPassages(question, notes, queryVector, vectors), queryVector };
 }
 
+/** Où en est la recherche par le sens pour la question posée. */
+export type Sense = 'running' | 'ok' | 'absent' | 'slow' | 'failed';
+
+export type Step = {
+  found: Found[];
+  sense: Sense;
+  /** Phrase à mettre en gras, calculée en dernier. */
+  highlight: { noteId: string; index: number; line: string } | null;
+  /** Pour la ligne de diagnostic : des nombres seulement, jamais le texte des notes. */
+  notes: number;
+  read: number;
+};
+
+/** Abandonne après `ms` : un moteur qui ne répond pas ne doit pas laisser l'écran muet. */
+function within<T>(promise: Promise<T>, ms: number): Promise<T | 'slow'> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve('slow'), ms);
+    promise.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+/**
+ * La recherche en trois temps, chacun montré dès qu'il est prêt : par les mots (sans modèle), puis
+ * par le sens, puis la phrase en gras. Un modèle lent ou en panne laisse les résultats par les mots.
+ */
+export async function askSteps(
+  question: string,
+  notes: SearchNote[],
+  loadVectors: () => Promise<PassageVectors>,
+  engine: EmbeddingEngine | null,
+  onStep: (step: Step) => void,
+  timeoutMs: number = PASSAGES.senseTimeoutMs,
+): Promise<void> {
+  const words = findPassages(question, notes);
+  const base = { found: words, highlight: null, notes: notes.length, read: 0 };
+  onStep({ ...base, sense: engine ? 'running' : 'absent' });
+  if (!engine) return;
+  let read = 0;
+  try {
+    const sense = await within(
+      loadVectors().then((vectors) => {
+        read = vectors.size;
+        return askNotes(question, notes, vectors, engine);
+      }),
+      timeoutMs,
+    );
+    if (sense === 'slow') return onStep({ ...base, read, sense: 'slow' });
+    if (!sense.queryVector) return onStep({ ...base, read, sense: 'failed' });
+    const step: Step = { ...base, found: sense.found, read, sense: 'ok' };
+    onStep(step);
+    const highlight = await within(bestLine(sense.queryVector, sense.found, engine), timeoutMs).catch(() => null);
+    if (highlight && highlight !== 'slow') onStep({ ...step, highlight });
+  } catch {
+    onStep({ ...base, read, sense: 'failed' });
+  }
+}
+
 /** Lignes et phrases d'un passage, telles qu'elles y sont écrites (« 1. » et « M. » ne finissent pas une phrase). */
 export function linesOf(text: string): string[] {
   return text

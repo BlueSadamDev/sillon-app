@@ -249,6 +249,8 @@ export const PASSAGES = {
    * la suivante (dans une liste où tout se vaut, aucune ligne n'est mise en avant).
    */
   lineMinSense: 0.5,
+  /** Au-delà, la recherche par le sens est abandonnée pour cette question (ms). */
+  senseTimeoutMs: 20_000,
   lineMargin: 0.03,
   maxLines: 24,
   /** Un passage nettement moins bon que le premier n'est pas montré. */
