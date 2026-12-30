@@ -469,6 +469,7 @@ export const t = {
       'no-space': 'Il n’y a pas assez de place sur le téléphone.',
       unreadable: 'Sillon n’a pas pu lire ce fichier. Copie-le à nouveau sur le téléphone.',
     },
+    englishOnly: 'Attention : ce modèle ne comprend que l’anglais. Supprime-le et importe celui dont le nom n’a pas « .en ».',
     remove: (name: string, size: string) => `Supprimer ${name} (${size})`,
     read: (n: number, total: number) => `Phrase ${n} sur ${total} : appuie sur « Enregistrer », lis-la, puis « Arrêter ».`,
     record: 'Enregistrer',

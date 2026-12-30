@@ -9,10 +9,10 @@ import { deleteModel, importModel, listModels, type StoredModel } from '@/ai/mod
 import { generate, loadWriter, releaseWriter } from '@/ai/writer';
 import { benchTasks } from '@/ai/writerBench';
 import { installedWriter } from '@/ai/writerModel';
-import { errorText } from '@/backup/folder';
 import { BenchButton, BenchScreen, LogView, P } from '@/components/Bench';
 import { useLog } from '@/components/useLog';
 import { PHRASES } from '@/dictation/__fixtures__/phrases';
+import { isEnglishOnly, localUri, reason } from '@/dictation/files';
 import { wordErrors } from '@/dictation/score';
 import { DICTATION } from '@/dictation/settings';
 import { loadWhisper, transcribe } from '@/dictation/whisper';
@@ -41,7 +41,7 @@ export default function DictationBench() {
     try {
       await fn();
     } catch (e) {
-      add(`ÉCHEC ${errorText(e)}`);
+      add(`ÉCHEC ${reason(e)}`);
     }
     setModels(list());
     setBusy(false);
@@ -54,6 +54,7 @@ export default function DictationBench() {
       if (res.kind === 'canceled') return add('Import annulé');
       if (res.kind === 'refused') return add(s.refused[res.reason]);
       add(`Import OK : ${res.model.name}, ${mo(res.model.sizeBytes)} ; SHA-256 ${res.sha256}`);
+      if (isEnglishOnly(res.model.name)) add(s.englishOnly);
     });
 
   const start = () =>
@@ -80,17 +81,27 @@ export default function DictationBench() {
     let wav: string | null = null;
     try {
       const file = await stream.stopFileRecordingAsync();
-      wav = file.uri;
+      wav = localUri(file.uri);
       stream.stop();
       const said = PHRASES[phrase];
       add(`=== Phrase ${phrase + 1} : ${file.duration.toFixed(1)} s de son, ${file.sampleRate} Hz`);
       for (const model of list()) {
-        const { context, loadMs } = await loadWhisper(model.uri);
+        // Un modèle en échec n'empêche pas d'essayer les suivants.
+        let loaded;
+        try {
+          loaded = await loadWhisper(model.uri);
+        } catch (e) {
+          add(`${model.name} : ÉCHEC du chargement, ${reason(e)}`);
+          continue;
+        }
+        const { context, loadMs } = loaded;
         try {
           const out = await transcribe(context, wav);
           const { errors, words } = wordErrors(said, out.text);
           add(`${model.name} : ${errors} faute(s) sur ${words} mots, ${(out.ms / 1000).toFixed(1)} s (chargement ${loadMs} ms)`);
           add(`  « ${out.text} »`);
+        } catch (e) {
+          add(`${model.name} : ÉCHEC, ${reason(e)}`);
         } finally {
           await context.release();
         }
